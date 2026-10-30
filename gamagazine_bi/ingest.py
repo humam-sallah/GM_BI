@@ -1,0 +1,186 @@
+"""Pull YouTube data into BigQuery (Phase 1 of the pipeline).
+
+Usage (from the project root, with the virtual environment active):
+
+  python -m gamagazine_bi.ingest --mode backfill --limit-videos 3   # small test first
+  python -m gamagazine_bi.ingest --mode backfill                    # full history (run once)
+  python -m gamagazine_bi.ingest --mode daily                       # re-pull last 30 days
+  python -m gamagazine_bi.ingest --mode monthly                     # window reports, last full month
+  python -m gamagazine_bi.ingest --mode metadata                    # only videos + playlists (fast)
+
+Options:
+  --reports video_daily,video_country   only run these reports
+  --days 30                             rolling window for --mode daily
+  --limit-videos N                      only the N most recent videos (for testing)
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import uuid
+from datetime import date, datetime, timedelta, timezone
+from typing import Any
+
+from google.cloud import bigquery
+from googleapiclient.discovery import build
+
+from .analytics_reports import REPORTS, REPORTS_BY_NAME, Report, ReportUnavailable, run_report
+from .auth import get_bigquery_credentials, get_credentials
+from .bq import Warehouse
+from .config import load_config
+from .youtube_data import (get_my_channel, get_playlist_items, get_video_metadata,
+                           list_upload_ids)
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Load YouTube data into BigQuery.")
+    p.add_argument("--mode", choices=["backfill", "daily", "monthly", "metadata"], required=True)
+    p.add_argument("--reports", help="Comma-separated report names (default: all for this mode)")
+    p.add_argument("--days", type=int, default=30, help="Rolling window for --mode daily")
+    p.add_argument("--limit-videos", type=int, help="Only the N most recent videos (testing)")
+    return p.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    cfg = load_config()
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:6]
+    end = date.today() - timedelta(days=cfg.data_lag_days)  # YouTube data lags ~2-3 days
+
+    creds = get_credentials(cfg)
+    youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    analytics = build("youtubeAnalytics", "v2", credentials=creds, cache_discovery=False)
+    wh = Warehouse(bigquery.Client(project=cfg.gcp_project_id,
+                                   credentials=get_bigquery_credentials(cfg, creds)),
+                   cfg.bq_dataset_raw, cfg.bq_location)
+    wh.ensure_dataset()
+
+    # ---- 1. Video metadata (always refreshed) ----
+    channel = get_my_channel(youtube)
+    print(f"Channel: {channel['snippet']['title']} ({channel['id']})")
+    upload_ids = list_upload_ids(youtube, channel["contentDetails"]["relatedPlaylists"]["uploads"])
+    videos = get_video_metadata(youtube, upload_ids, run_id)
+    wh.replace_videos(videos)
+    print(f"Loaded metadata for {len(videos)} videos -> {cfg.bq_dataset_raw}.videos")
+    playlist_rows = get_playlist_items(youtube, run_id)
+    wh.replace_playlist_items(playlist_rows)
+    print(f"Loaded {len(playlist_rows)} playlist entries -> {cfg.bq_dataset_raw}.playlist_items")
+    if args.mode == "metadata":
+        print("Done (metadata only).")
+        return 0
+
+    videos.sort(key=lambda v: v["published_at"] or "", reverse=True)
+    if args.limit_videos:
+        videos = videos[: args.limit_videos]
+    published = {v["video_id"]: date.fromisoformat(v["published_at"][:10]) for v in videos}
+
+    # ---- 2. Decide which reports and which date windows ----
+    selected = _select_reports(args)
+    if args.mode == "backfill":
+        daily_start = cfg.channel_start_date
+        window = (cfg.channel_start_date, end)
+    elif args.mode == "daily":
+        daily_start = end - timedelta(days=args.days - 1)
+        window = None
+    else:  # monthly
+        first_this_month = date.today().replace(day=1)
+        last_month_end = first_this_month - timedelta(days=1)
+        window = (last_month_end.replace(day=1), last_month_end)
+        daily_start = None
+
+    ok = True
+    for report in selected:
+        if report.granularity == "daily" and daily_start is None:
+            continue
+        if report.granularity == "window" and window is None:
+            continue
+        start, stop = (daily_start, end) if report.granularity == "daily" else window
+        ok &= _run_one(report, args, analytics, wh, published, start, stop, run_id, cfg)
+
+    print("Done." if ok else "Done with warnings (see messages above and the _load_log table).")
+    return 0 if ok else 1
+
+
+def _select_reports(args) -> list[Report]:
+    if not args.reports:
+        return REPORTS
+    names = [n.strip() for n in args.reports.split(",") if n.strip()]
+    unknown = [n for n in names if n not in REPORTS_BY_NAME]
+    if unknown:
+        raise SystemExit(f"Unknown report(s): {unknown}. Valid: {list(REPORTS_BY_NAME)}")
+    return [REPORTS_BY_NAME[n] for n in names]
+
+
+def _run_one(report, args, analytics, wh, published, start, stop, run_id, cfg) -> bool:
+    stats = {"rows": 0, "fallback": 0, "failed": 0}
+    status, message = "success", ""
+    print(f"\n[{report.name}] {start} -> {stop}")
+    try:
+        if report.scope == "channel":
+            rows, used = run_report(analytics, report, start, stop)
+            stats["fallback"] += used != report.metrics
+            stats["rows"] += wh.replace_daily_slice(
+                report, _stamp(rows, run_id), start, stop, None)
+        else:
+            ids = [vid for vid, pub in published.items() if pub <= stop]
+            for i in range(0, len(ids), cfg.video_batch_size):
+                batch = ids[i : i + cfg.video_batch_size]
+                batch_rows: list[dict[str, Any]] = []
+                for vid in batch:
+                    q_start = max(start, published[vid])  # no data before publish date
+                    try:
+                        rows, used = run_report(analytics, report, q_start, stop, vid)
+                    except ReportUnavailable as exc:
+                        stats["failed"] += 1
+                        if report.optional:
+                            raise  # skip the whole optional report on first failure
+                        print(f"  ! {vid}: {exc}")
+                        continue
+                    stats["fallback"] += used != report.metrics
+                    for r in rows:
+                        r["video_id"] = vid
+                        if report.granularity == "window":
+                            r["period_start"] = start.isoformat()
+                            r["period_end"] = stop.isoformat()
+                    batch_rows += rows
+                stamped = _stamp(batch_rows, run_id)
+                if report.granularity == "daily":
+                    stats["rows"] += wh.replace_daily_slice(report, stamped, start, stop, batch)
+                else:
+                    stats["rows"] += wh.replace_window_slice(report, stamped, start, stop, batch)
+                print(f"  batch {i // cfg.video_batch_size + 1}: {len(batch)} videos, "
+                      f"{len(batch_rows)} rows")
+        if stats["failed"]:
+            status, message = "partial", f"{stats['failed']} video queries failed"
+    except ReportUnavailable as exc:
+        status = "skipped" if report.optional else "failed"
+        message = str(exc)
+        print(f"  {'Skipped optional report' if report.optional else 'FAILED'}: {exc}")
+    except Exception as exc:  # keep going with other reports, but record the failure
+        status, message = "failed", f"{type(exc).__name__}: {exc}"[:1000]
+        print(f"  FAILED: {message}")
+
+    if stats["fallback"]:
+        print(f"  note: {stats['fallback']} queries used the fallback metric list")
+    print(f"  -> {stats['rows']} rows, status={status}")
+    wh.log_run({
+        "run_id": run_id, "mode": args.mode, "report": report.name,
+        "start_date": start.isoformat(), "end_date": stop.isoformat(),
+        "videos_requested": len(published) if report.scope == "video" else None,
+        "rows_loaded": stats["rows"], "queries_fallback": stats["fallback"],
+        "queries_failed": stats["failed"], "status": status, "message": message,
+        "finished_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return status in ("success", "skipped")
+
+
+def _stamp(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]]:
+    now = datetime.now(timezone.utc).isoformat()
+    for r in rows:
+        r["_loaded_at"] = now
+        r["_run_id"] = run_id
+    return rows
+
+
+if __name__ == "__main__":
+    sys.exit(main())
