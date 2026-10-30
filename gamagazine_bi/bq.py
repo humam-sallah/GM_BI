@@ -51,6 +51,7 @@ PLAYLIST_ITEMS_SCHEMA = [
     bigquery.SchemaField("playlist_id", "STRING", mode="REQUIRED"),
     bigquery.SchemaField("playlist_title", "STRING"),
     bigquery.SchemaField("playlist_privacy", "STRING"),
+    bigquery.SchemaField("playlist_item_count", "INT64"),
     bigquery.SchemaField("video_id", "STRING", mode="REQUIRED"),
     bigquery.SchemaField("position", "INT64"),
     bigquery.SchemaField("added_at", "TIMESTAMP"),

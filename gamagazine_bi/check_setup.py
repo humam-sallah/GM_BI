@@ -7,10 +7,9 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from google.cloud import bigquery
-from googleapiclient.discovery import build
 
 from .analytics_reports import REPORTS_BY_NAME, ReportUnavailable, run_report
-from .auth import get_bigquery_credentials, get_credentials
+from .auth import build_service, get_bigquery_credentials, get_credentials
 from .bq import Warehouse
 from .config import load_config
 
@@ -22,7 +21,7 @@ def main() -> None:
     print(f"    OK. Token saved at {cfg.token_file}")
 
     print("2/4 YouTube Data API...")
-    youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    youtube = build_service("youtube", "v3", creds)
     ch = youtube.channels().list(part="snippet,statistics", mine=True).execute()
     if not ch.get("items"):
         raise SystemExit("    No channel on this account. Delete secrets/token.json and log in "
@@ -33,7 +32,7 @@ def main() -> None:
           f"{item['statistics'].get('videoCount')}")
 
     print("3/4 YouTube Analytics API (last 7 days, channel totals + revenue)...")
-    analytics = build("youtubeAnalytics", "v2", credentials=creds, cache_discovery=False)
+    analytics = build_service("youtubeAnalytics", "v2", creds)
     end = date.today() - timedelta(days=cfg.data_lag_days)
     start = end - timedelta(days=6)
     for name in ("channel_daily", "channel_revenue_daily"):

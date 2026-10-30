@@ -5,6 +5,8 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+from googleapiclient.errors import HttpError
+
 _DURATION_RE = re.compile(
     r"P(?:(?P<d>\d+)D)?(?:T(?:(?P<h>\d+)H)?(?:(?P<m>\d+)M)?(?:(?P<s>\d+)S)?)?"
 )
@@ -104,19 +106,48 @@ def get_playlist_items(youtube, run_id: str) -> list[dict[str, Any]]:
         if not page_token:
             break
 
+    print(f"Found {len(playlists)} playlists, reading their videos...", flush=True)
     rows: list[dict[str, Any]] = []
-    for pl in playlists:
+    for n, pl in enumerate(playlists, start=1):
+        print(f"  {n}/{len(playlists)} {pl['snippet'].get('title', '')[:60]}", flush=True)
+        expected = pl.get("contentDetails", {}).get("itemCount") or 0
+        max_pages = expected // 50 + 2      # guard 2: never read more pages than needed
+        seen_tokens: set[str] = set()       # guard 1: stop if YouTube repeats a page token
+        seen_videos: set[str] = set()
+        got, pages = 0, 0
         page_token = None
         while True:
-            resp = youtube.playlistItems().list(
-                part="snippet,contentDetails", playlistId=pl["id"], maxResults=50,
-                pageToken=page_token,
-            ).execute(num_retries=5)
+            pages += 1
+            try:
+                resp = youtube.playlistItems().list(
+                    part="snippet,contentDetails", playlistId=pl["id"], maxResults=50,
+                    pageToken=page_token,
+                ).execute(num_retries=5)
+            except HttpError as exc:
+                status = getattr(exc.resp, "status", None)
+                if status == 404:
+                    # Known YouTube quirk: a later page of some playlists returns 404.
+                    print(f"     ! YouTube refused a page after {got} of {expected} items; "
+                          "keeping partial list", flush=True)
+                    break
+                if status == 403 and "quota" in str(exc).lower():
+                    # guard 3: daily quota used up -> keep what we have, stop cleanly
+                    print("     ! Daily YouTube Data API quota exhausted; keeping playlists "
+                          "loaded so far. Run again after the quota resets "
+                          "(midnight Pacific time, ~09:00 Berlin).", flush=True)
+                    return rows
+                raise
             for it in resp.get("items", []):
+                vid = it["contentDetails"]["videoId"]
+                if vid in seen_videos:
+                    continue
+                seen_videos.add(vid)
+                got += 1
                 rows.append({
                     "playlist_id": pl["id"],
                     "playlist_title": pl["snippet"].get("title"),
                     "playlist_privacy": pl.get("status", {}).get("privacyStatus"),
+                    "playlist_item_count": expected,
                     "video_id": it["contentDetails"]["videoId"],
                     "position": it["snippet"].get("position"),
                     "added_at": it["snippet"].get("publishedAt"),
@@ -126,6 +157,11 @@ def get_playlist_items(youtube, run_id: str) -> list[dict[str, Any]]:
             page_token = resp.get("nextPageToken")
             if not page_token:
                 break
+            if page_token in seen_tokens or pages >= max_pages:
+                print(f"     ! YouTube kept returning more pages (loop); stopped after "
+                      f"{got} of {expected} items", flush=True)
+                break
+            seen_tokens.add(page_token)
     return rows
 
 

@@ -52,6 +52,21 @@ def get_credentials(cfg: Config) -> Credentials:
     return creds
 
 
+def build_service(name: str, version: str, creds: Credentials, timeout: int = 60):
+    """Google API client with a network timeout.
+
+    Without a timeout, a request whose answer never arrives waits forever.
+    With it, the request fails after `timeout` seconds and execute(num_retries=...)
+    retries it automatically.
+    """
+    import google_auth_httplib2
+    import httplib2
+    from googleapiclient.discovery import build
+
+    http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=timeout))
+    return build(name, version, http=http, cache_discovery=False)
+
+
 def get_bigquery_credentials(cfg: Config, youtube_creds: Credentials):
     """BigQuery login.
 
