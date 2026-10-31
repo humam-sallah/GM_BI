@@ -37,7 +37,10 @@ def get_my_channel(youtube) -> dict[str, Any]:
 
 
 def list_upload_ids(youtube, uploads_playlist_id: str) -> list[str]:
+    """All upload IDs, each exactly once (YouTube paging can repeat items/pages)."""
     ids: list[str] = []
+    seen: set[str] = set()
+    seen_tokens: set[str] = set()
     page_token = None
     while True:
         resp = youtube.playlistItems().list(
@@ -46,10 +49,18 @@ def list_upload_ids(youtube, uploads_playlist_id: str) -> list[str]:
             maxResults=50,
             pageToken=page_token,
         ).execute(num_retries=5)
-        ids += [it["contentDetails"]["videoId"] for it in resp.get("items", [])]
+        for it in resp.get("items", []):
+            vid = it["contentDetails"]["videoId"]
+            if vid not in seen:  # de-duplicate
+                seen.add(vid)
+                ids.append(vid)
         page_token = resp.get("nextPageToken")
         if not page_token:
             return ids
+        if page_token in seen_tokens:  # loop guard
+            print(f"  ! Upload list paging repeated itself; stopped with {len(ids)} videos")
+            return ids
+        seen_tokens.add(page_token)
 
 
 def get_video_metadata(youtube, video_ids: list[str], run_id: str) -> list[dict[str, Any]]:
@@ -62,6 +73,8 @@ def get_video_metadata(youtube, video_ids: list[str], run_id: str) -> list[dict[
             maxResults=50,
         ).execute(num_retries=5)
         for v in resp.get("items", []):
+            if any(r["video_id"] == v["id"] for r in rows):
+                continue  # never write the same video twice
             sn, cd = v.get("snippet", {}), v.get("contentDetails", {})
             st, stat = v.get("status", {}), v.get("statistics", {})
             rows.append(
