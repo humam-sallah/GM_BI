@@ -71,6 +71,16 @@ REPORTS: list[Report] = [
     Report("channel_revenue_daily", ["day"], REVENUE, "daily", "channel",
            fallback_metrics=REVENUE_MIN,
            description="Channel revenue per day."),
+    # Channel-level geography: ~89% of views covered, vs ~32-44% for per-video country data
+    # (YouTube restricts finer slices for privacy). Use these for region totals and RPM.
+    Report("channel_country", ["country"],
+           ["views", "estimatedMinutesWatched", "averageViewDuration"],
+           "window", "channel",
+           description="Channel views and watch time per country for the period."),
+    Report("channel_country_revenue", ["country"],
+           ["estimatedRevenue", "monetizedPlaybacks", "playbackBasedCpm"],
+           "window", "channel", fallback_metrics=["estimatedRevenue"],
+           description="Channel revenue per country for the period."),
     # ---------- video level, daily ----------
     Report("video_daily", ["day"], CORE, "daily", "video",
            fallback_metrics=["views", "estimatedMinutesWatched", "averageViewDuration",
@@ -87,11 +97,17 @@ REPORTS: list[Report] = [
            ["views", "estimatedMinutesWatched"], "daily", "video",
            description="Views per traffic source (search, suggested, external…) per video per day."),
     # ---------- video level, window ----------
+    # Views and revenue are queried SEPARATELY: when revenue is requested in the same
+    # geography query, YouTube returns a restricted view count (~32% of real views).
     Report("video_country", ["country"],
-           ["views", "estimatedMinutesWatched", "averageViewDuration", "estimatedRevenue"],
+           ["views", "estimatedMinutesWatched", "averageViewDuration"],
            "window", "video",
-           fallback_metrics=["views", "estimatedMinutesWatched", "averageViewDuration"],
-           description="Views (and revenue if allowed) per country per video for the period."),
+           description="Views and watch time per country per video for the period."),
+    Report("video_country_revenue", ["country"],
+           ["estimatedRevenue", "monetizedPlaybacks", "playbackBasedCpm"],
+           "window", "video",
+           fallback_metrics=["estimatedRevenue"],
+           description="Revenue per country per video for the period."),
     Report("video_demographics", ["ageGroup", "gender"], ["viewerPercentage"],
            "window", "video",
            description="Share of signed-in viewers by age group and gender (percent, not counts)."),

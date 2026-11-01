@@ -158,15 +158,18 @@ class Warehouse:
         return self._append(table_id, report_schema(report), rows)
 
     def replace_window_slice(self, report: Report, rows: list[dict[str, Any]],
-                             period_start: date, period_end: date, video_ids: list[str]) -> int:
+                             period_start: date, period_end: date,
+                             video_ids: list[str] | None) -> int:
         table_id = self.ensure_report_table(report)
-        sql = (f"DELETE FROM `{table_id}` WHERE period_start = @ps AND period_end = @pe "
-               f"AND video_id IN UNNEST(@ids)")
-        self._run(sql, [
+        sql = f"DELETE FROM `{table_id}` WHERE period_start = @ps AND period_end = @pe"
+        params = [
             bigquery.ScalarQueryParameter("ps", "DATE", period_start),
             bigquery.ScalarQueryParameter("pe", "DATE", period_end),
-            bigquery.ArrayQueryParameter("ids", "STRING", video_ids),
-        ])
+        ]
+        if video_ids is not None:
+            sql += " AND video_id IN UNNEST(@ids)"
+            params.append(bigquery.ArrayQueryParameter("ids", "STRING", video_ids))
+        self._run(sql, params)
         return self._append(table_id, report_schema(report), rows)
 
     def replace_videos(self, rows: list[dict[str, Any]]) -> int:

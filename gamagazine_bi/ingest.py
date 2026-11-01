@@ -123,8 +123,15 @@ def _run_one(report, args, analytics, wh, published, start, stop, run_id, cfg) -
         if report.scope == "channel":
             rows, used = run_report(analytics, report, start, stop)
             stats["fallback"] += used != report.metrics
-            stats["rows"] += wh.replace_daily_slice(
-                report, _stamp(rows, run_id), start, stop, None)
+            if report.granularity == "window":
+                for r in rows:
+                    r["period_start"] = start.isoformat()
+                    r["period_end"] = stop.isoformat()
+                stats["rows"] += wh.replace_window_slice(
+                    report, _stamp(rows, run_id), start, stop, None)
+            else:
+                stats["rows"] += wh.replace_daily_slice(
+                    report, _stamp(rows, run_id), start, stop, None)
         else:
             ids = [vid for vid, pub in published.items() if pub <= stop]
             for i in range(0, len(ids), cfg.video_batch_size):
