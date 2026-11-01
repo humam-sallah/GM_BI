@@ -46,6 +46,13 @@ REVENUE = [
 ]
 REVENUE_MIN = ["estimatedRevenue", "monetizedPlaybacks", "playbackBasedCpm"]
 
+# All money is requested in euros so it matches YouTube Studio (API default is USD).
+REVENUE_CURRENCY = "EUR"
+MONETARY_METRICS = {
+    "estimatedRevenue", "estimatedAdRevenue", "grossRevenue",
+    "estimatedRedPartnerRevenue", "playbackBasedCpm", "cpm",
+}
+
 
 @dataclass(frozen=True)
 class Report:
@@ -162,6 +169,9 @@ def _query(analytics, report, metrics, start, end, video_id) -> list[dict[str, A
     }
     if filters:
         params["filters"] = ";".join(filters)
+    if any(m in MONETARY_METRICS for m in metrics):
+        # The API returns money in USD unless told otherwise; Studio shows EUR.
+        params["currency"] = REVENUE_CURRENCY
     if report.sort:
         params["sort"] = report.sort
     if report.max_results:
