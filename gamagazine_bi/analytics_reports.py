@@ -88,6 +88,15 @@ REPORTS: list[Report] = [
            ["estimatedRevenue", "monetizedPlaybacks", "playbackBasedCpm"],
            "window", "channel", fallback_metrics=["estimatedRevenue"],
            description="Channel revenue per country for the period."),
+    Report("channel_demographics", ["ageGroup", "gender"], ["viewerPercentage"],
+           "window", "channel",
+           description="Channel viewer % by age group and gender for the period (use --mode yearly)."),
+    # Studio shows view duration by age; the API may or may not allow it -> optional (skipped if refused)
+    Report("channel_age_duration", ["ageGroup"],
+           ["viewerPercentage", "averageViewDuration", "averageViewPercentage"],
+           "window", "channel", optional=True,
+           fallback_metrics=["averageViewDuration", "averageViewPercentage"],
+           description="Average view duration and % viewed by age group for the period (use --mode yearly)."),
     # ---------- video level, daily ----------
     Report("video_daily", ["day"], CORE, "daily", "video",
            fallback_metrics=["views", "estimatedMinutesWatched", "averageViewDuration",

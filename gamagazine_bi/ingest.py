@@ -7,6 +7,7 @@ Usage (from the project root, with the virtual environment active):
   python -m gamagazine_bi.ingest --mode daily                       # re-pull last 30 days
   python -m gamagazine_bi.ingest --mode monthly                     # window reports, last full month
   python -m gamagazine_bi.ingest --mode metadata                    # only videos + playlists (fast)
+  python -m gamagazine_bi.ingest --mode yearly                      # channel-level window reports, one row-set per calendar year
 
 Options:
   --reports video_daily,video_country   only run these reports
@@ -33,7 +34,7 @@ from .youtube_data import (get_my_channel, get_playlist_items, get_video_metadat
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Load YouTube data into BigQuery.")
-    p.add_argument("--mode", choices=["backfill", "daily", "monthly", "metadata"], required=True)
+    p.add_argument("--mode", choices=["backfill", "daily", "monthly", "metadata", "yearly"], required=True)
     p.add_argument("--reports", help="Comma-separated report names (default: all for this mode)")
     p.add_argument("--days", type=int, default=30, help="Rolling window for --mode daily")
     p.add_argument("--limit-videos", type=int, help="Only the N most recent videos (testing)")
@@ -93,6 +94,17 @@ def main(argv: list[str] | None = None) -> int:
         daily_start = None
 
     ok = True
+    if args.mode == "yearly":
+        # One window per calendar year, channel-level window reports only (cheap: 1 query per year)
+        for report in selected:
+            if report.granularity != "window" or report.scope != "channel":
+                continue
+            for y in range(cfg.channel_start_date.year, end.year + 1):
+                ys, ye = max(cfg.channel_start_date, date(y, 1, 1)), min(end, date(y, 12, 31))
+                ok &= _run_one(report, args, analytics, wh, published, ys, ye, run_id, cfg)
+        print("Done." if ok else "Done with warnings.")
+        return 0 if ok else 1
+
     for report in selected:
         if report.granularity == "daily" and daily_start is None:
             continue
