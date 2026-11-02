@@ -1,13 +1,14 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 31 Oct 2026 (session 4). Read this first at the start of every session._
+_Updated: 1 Nov 2026 (end of session 6). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
-1. After you bulk-add the 26 videos to the main Genshin playlist on YouTube: `python -m gamagazine_bi.ingest --mode metadata`.
-2. Re-run the "missing from main list" query → expect 0 rows.
-3. Build the final **game label** per video: playlist → title rules → manual fix.
-4. Continue the SQL roadmap (Part I of the build log): Q5 geo × game RPM → Q6 duration → Q8 timing → Q9 lifecycle → Q12/Q21 catalog lift → Q15 engagement → Q22 Shorts → title lab.
+1. **Before 4 Nov (vidIQ credits expire, 2,578 left):** export the top YouTube search term per video (query in chat) → use the credits for per-video keyword volume/competition.
+2. Unzip `update-vidiq-yearly.zip`, `update-age-duration.zip` and `update-vidiq-market.zip` into the project (if not yet) → `python -m gamagazine_bi.load_manual` → commit.
+3. Step B: game × region RPM from `manual_data.geo_playlist_country`.
+4. CV: decide Option 1 (independent project entry) / Option 2 (true Oblige IT rewrites) → update the Word file.
+5. Continue the SQL roadmap: Q8 publish timing → Q9 lifecycle → Q12/Q21 catalog lift → Q15 engagement → Q22 Shorts → title lab (now with vidIQ scores) → competition axis of the 2×2 (vidIQ keywords).
 
 ## Phase 0 – Setup
 
@@ -19,14 +20,17 @@ _Updated: 31 Oct 2026 (session 4). Read this first at the start of every session
 - [x] `.env` configured
 - [x] BigQuery service account → `secrets/bq_service_account.json`
 - [ ] OAuth consent screen → **Publish app** (needed before automation)
-- [ ] Move build log to a private, git-ignored folder (`docs/private/`)
+- [x] Build log moved to private, git-ignored folder (`docs/private/`)
 
 ## Phase 1 – Ingestion
 
 - [x] Test load (3 videos)
 - [x] Full backfill: 9 raw tables, about 2.4M rows
 - [x] Playlists table (with timeout, 404, loop and quota guards)
-- [x] Manual mapping `manual_data.playlist_game_map` uploaded
+- [x] Manual mapping `manual_data.playlist_game_map` uploaded (with playlist_role)
+- [x] Upload list de-duplicated + loop guard
+- [x] Country reports split; channel-level country reports added
+- [x] Revenue requested in EUR (`currency=EUR`) and all revenue reports reloaded
 - [ ] Daily incremental run tested (`--mode daily`)
 - [ ] Monthly window run tested (`--mode monthly`)
 
@@ -40,6 +44,10 @@ _Updated: 31 Oct 2026 (session 4). Read this first at the start of every session
 - [ ] Playlist reports (playlist starts, views per start)
 - [ ] Comments (for local-LLM sentiment)
 - [ ] Impressions and CTR (YouTube Reporting API)
+- [x] vidIQ: title + thumbnail scores for all 764 public videos (external_vidiq.video_scores)
+- [x] vidIQ market: keywords (940), competitor videos (566), rising keywords (100) for 19 games
+- [x] Channel-level yearly demographics + country (`--mode yearly`)
+- [x] View duration by age: NOT available via API (Studio-only), documented
 - [ ] Release-date file (title → date) matched to video IDs
 - [ ] `game_metadata.csv`: release date, paid/free, live service, shutdown date
 
@@ -53,9 +61,14 @@ _Updated: 31 Oct 2026 (session 4). Read this first at the start of every session
 - [x] Q9 RPM per game, same 12 months (+ HAVING)
 - [x] Q10 Destiny monthly RPM · Q11 seasonality · Q12 seasonal index (detrended)
 - [x] Playlist audit (own vs other-channel videos)
-- [ ] Final game label (playlist → title → manual)
-- [ ] Geo × game RPM, revenue per 1,000 watch hours
-- [ ] Video duration sweet spot
+- [x] Final game label: view `analysis.video_game_label` (99.4% of views labelled)
+- [x] Data-quality fixes: duplicates (5), country coverage (privacy restriction; channel-level reports added), revenue currency USD → EUR
+- [x] Ground truth: Halo playlist geography from Studio matches the pipeline (€121.75)
+- [x] Step A: region RPM (channel-level): USA 33% of views → 62% of revenue, RPM €2.78 (matches Studio)
+- [ ] Step B: game × region RPM (17 Studio playlist exports collected; loader ready)
+- [x] Age mix by year (channel_demographics, yearly): 25+ share rose to ~68% in 2026 (strategy shift visible)
+- [x] Attention span: % watched fell in every length bucket 2019→2026 (e.g. 3–8 min 43.8% → 22.0%); alternative explanation: chapters
+- [x] Video duration sweet spot: 8–15 min best RPM, 15–30 min best € per video
 - [ ] Publish weekday/hour
 - [ ] Lifecycle / half-life curves
 - [ ] Catalog lift vs cannibalization
