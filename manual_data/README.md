@@ -1,9 +1,16 @@
-Hand-kept data that YouTube cannot give us. The files themselves are private (git-ignored); this README documents their structure.
+Hand-kept data that YouTube cannot give us. The files themselves are private (git-ignored); this README documents their structure and size.
 
-- `playlist_game_map.csv`: playlist_title, playlist_role, game, genshin_region, use_for_label, note. Maps playlists to a game label.
-- `game_metadata.csv`: one row per game. release_date, price_model (paid/free), art_style (anime/western/other), live_service, nostalgia_ip.
-- `effort_log.csv`: one row per video. hours of research, recording, editing and packaging, plus a `format` value (e.g. guide_flagship, guide_stuck_point, short, verdict, lore, ranking).
-- `Geo_exports/`: YouTube Studio playlist geography exports (views and revenue by country).
-- `external/`: third-party keyword and score data.
+| File | Rows | Columns | What it is |
+|---|---|---|---|
+| `playlist_game_map.csv` | 35 | 6 | Maps every playlist to a game label (playlist_title, playlist_role, game, genshin_region, use_for_label, note) |
+| `Geo_exports/` (17 files) | 1,839 | – | YouTube Studio playlist geography exports: views and revenue by country, one file per game |
+| `external/vidiq_scores.csv` | 764 | 8 | Title and thumbnail scores for every public video |
+| `external/market/keywords.csv` | 940 | 12 | Keyword research for 19 games |
+| `external/market/competitor_videos.csv` | 566 | 22 | Competitor videos for the same games |
+| `external/market/video_top_terms.csv` | 500 | 3 | Top search term per video |
+| `external/market/term_metrics.csv` | 452 | 9 | Search volume and competition for those terms |
+| `external/market/rising_keywords.csv` | 100 | 12 | Rising keywords |
+| `game_metadata.csv` | per game | 9 | release_date, price_model (paid/free), art_style, live_service, nostalgia_ip |
+| `effort_log.csv` | per video | 8 | Hours of research, recording, editing and packaging, plus a `format` value (guide, verdict, lore, short, ranking) |
 
 These files make the "revenue per hour of work" and "subscribers per 1,000 views by format" KPIs possible.

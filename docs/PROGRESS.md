@@ -1,14 +1,14 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 3 Nov 2026 (session 7 wrap-up). Read this first at the start of every session._
+_Updated: 3 Nov 2026 (session 8 wrap-up). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
-1. **Q18 follow-up:** is the low weekend RPM a mix effect? Split publish weekday × game label (`analysis.video_game_label`) and × publish year; show mean + median, HAVING a minimum video count.
-2. Optional 5-min check: `playbackBasedCpm` per viewing weekday (are weekend ads pricier?).
-3. Commit after the session: `git add .` → `git status` → `git commit -m "..."`.
-4. Continue the SQL roadmap: Q9 lifecycle / half-life → Q12/Q21 catalog lift → Q15 engagement → Q22 Shorts → title lab (vidIQ scores).
-5. CV: Option 1 vs Option 2 (still open).
+1. **Lighter start: recap, no new concept first.** Review grain / fan-out, WHERE vs HAVING, views, and conditional sums `SUM(IF(...))` with one small exercise each.
+2. Q9 part 2: half-life (the day a video reaches 50% of its first-year views), using running totals `SUM() OVER`.
+3. Q12/Q21 catalog lift vs cannibalization (do burst weeks eat their own views? follows from Q18c).
+4. Release timing: fill release dates in `manual_data/game_metadata.csv` → test "days since release" (best suspect for the weekend RPM gap).
+5. Optional: `playbackBasedCpm` per viewing weekday. CV: Option 1 vs Option 2 (still open).
 
 ## Phase 0 – Setup
 
@@ -44,6 +44,7 @@ _Updated: 3 Nov 2026 (session 7 wrap-up). Read this first at the start of every 
 - [ ] Playlist reports (playlist starts, views per start)
 - [ ] Comments (for local-LLM sentiment)
 - [ ] Impressions and CTR (YouTube Reporting API)
+- [ ] Proper `is_short` flag from the Analytics dimension `creatorContentType` (duration ≤ 60 s is a guess; Shorts playlists undercount)
 - [x] vidIQ: title + thumbnail scores for all 764 public videos (external_vidiq.video_scores)
 - [x] vidIQ market: keywords (940), competitor videos (566), rising keywords (100) for 19 games
 - [x] vidIQ term metrics: 452 top search terms, 93% below the measurement floor (long tail)
@@ -73,8 +74,11 @@ _Updated: 3 Nov 2026 (session 7 wrap-up). Read this first at the start of every 
 - [x] Video duration sweet spot: 8–15 min best RPM, 15–30 min best € per video
 - [x] Viewing weekday: weekends +15–20% views, RPM flat
 - [x] Publish weekday (Q18): Fri best average (€18.85), Tue best median (€3.71), weekend uploads lowest RPM
-- [ ] Publish weekday × game/year (mix check) · publish hour
-- [ ] Lifecycle / half-life curves
+- [x] Publish weekday × game/year (Q18b): weekend RPM lower within every game and year; 2026 "flip" = one Halo video (€115)
+- [x] Upload cadence (Q18c): 2–3 uploads/week best € per video; burst-week RPM drop was mostly Genshin
+- [ ] Publish hour
+- [x] Lifecycle (Q9): flash (Destiny, Halo) vs evergreen (It Takes Two, Genshin, Bless); 365- and 60-day versions
+- [ ] Half-life (running totals)
 - [ ] Catalog lift vs cannibalization
 - [ ] Engagement mix vs reach
 - [ ] Shorts → long-form traffic
@@ -100,8 +104,9 @@ _Updated: 3 Nov 2026 (session 7 wrap-up). Read this first at the start of every 
 - [ ] GitHub Actions: daily ingest → dbt build → alert on failure
 - [ ] Pre-publish cleanup (before the first push):
   - [x] Old build-log copy removed from git history (`git filter-repo`)
-  - [ ] `manual_data/` git-ignored (only its README public) and removed from history
-  - [ ] Commit messages and public docs reviewed
+  - [x] `manual_data/` git-ignored (only its README public) and removed from history
+  - [x] Commit messages and public docs cleaned ("new chat", "AI makes games")
+  - [ ] Decide which channel results to show recruiters (PROGRESS.md has real € figures and RPMs): keep, round, or move to a README summary
   - [ ] README "Privacy and AI use" line: keep or reword (kept for now)
   - [ ] Delete `C:\projects\gamagazine-bi-backup` once everything checks out
 - [ ] Push repository to GitHub (public, without private docs)
