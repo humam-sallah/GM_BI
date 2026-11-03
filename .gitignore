@@ -21,3 +21,7 @@ logs/
 .DS_Store
 Thumbs.db
 docs/private/
+
+# Private hand-kept data (structure documented in manual_data/README.md)
+manual_data/*
+!manual_data/README.md

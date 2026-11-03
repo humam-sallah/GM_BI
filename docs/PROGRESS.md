@@ -1,12 +1,12 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 2 Nov 2026 (end of session 7). Read this first at the start of every session._
+_Updated: 3 Nov 2026 (session 7 wrap-up). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
-1. Run **Q18 publish weekday** (query in the build log, Session 7) → read mean vs median → write the insight.
+1. **Q18 follow-up:** is the low weekend RPM a mix effect? Split publish weekday × game label (`analysis.video_game_label`) and × publish year; show mean + median, HAVING a minimum video count.
 2. Optional 5-min check: `playbackBasedCpm` per viewing weekday (are weekend ads pricier?).
-3. Commit: copy PROGRESS.md + build log in → `git add .` → `git status` → `git commit -m "Session 7: Step B, weekday analysis, vidIQ terms"`.
+3. Commit after the session: `git add .` → `git status` → `git commit -m "..."`.
 4. Continue the SQL roadmap: Q9 lifecycle / half-life → Q12/Q21 catalog lift → Q15 engagement → Q22 Shorts → title lab (vidIQ scores).
 5. CV: Option 1 vs Option 2 (still open).
 
@@ -72,7 +72,8 @@ _Updated: 2 Nov 2026 (end of session 7). Read this first at the start of every s
 - [x] Attention span: % watched fell in every length bucket 2019→2026 (e.g. 3–8 min 43.8% → 22.0%); alternative explanation: chapters
 - [x] Video duration sweet spot: 8–15 min best RPM, 15–30 min best € per video
 - [x] Viewing weekday: weekends +15–20% views, RPM flat
-- [ ] Publish weekday (Q18 query written, run next session) · publish hour
+- [x] Publish weekday (Q18): Fri best average (€18.85), Tue best median (€3.71), weekend uploads lowest RPM
+- [ ] Publish weekday × game/year (mix check) · publish hour
 - [ ] Lifecycle / half-life curves
 - [ ] Catalog lift vs cannibalization
 - [ ] Engagement mix vs reach
@@ -97,6 +98,12 @@ _Updated: 2 Nov 2026 (end of session 7). Read this first at the start of every s
 ## Phase 5 – Automation
 
 - [ ] GitHub Actions: daily ingest → dbt build → alert on failure
+- [ ] Pre-publish cleanup (before the first push):
+  - [x] Old build-log copy removed from git history (`git filter-repo`)
+  - [ ] `manual_data/` git-ignored (only its README public) and removed from history
+  - [ ] Commit messages and public docs reviewed
+  - [ ] README "Privacy and AI use" line: keep or reword (kept for now)
+  - [ ] Delete `C:\projects\gamagazine-bi-backup` once everything checks out
 - [ ] Push repository to GitHub (public, without private docs)
 
 ## Phase 6 – Quality and documentation
