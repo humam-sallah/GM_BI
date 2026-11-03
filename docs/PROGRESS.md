@@ -1,14 +1,14 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 1 Nov 2026 (end of session 6). Read this first at the start of every session._
+_Updated: 2 Nov 2026 (end of session 7). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
-1. **Before 4 Nov (vidIQ credits expire, 2,578 left):** export the top YouTube search term per video (query in chat) → use the credits for per-video keyword volume/competition.
-2. Unzip `update-vidiq-yearly.zip`, `update-age-duration.zip` and `update-vidiq-market.zip` into the project (if not yet) → `python -m gamagazine_bi.load_manual` → commit.
-3. Step B: game × region RPM from `manual_data.geo_playlist_country`.
-4. CV: decide Option 1 (independent project entry) / Option 2 (true Oblige IT rewrites) → update the Word file.
-5. Continue the SQL roadmap: Q8 publish timing → Q9 lifecycle → Q12/Q21 catalog lift → Q15 engagement → Q22 Shorts → title lab (now with vidIQ scores) → competition axis of the 2×2 (vidIQ keywords).
+1. Run **Q18 publish weekday** (query in the build log, Session 7) → read mean vs median → write the insight.
+2. Optional 5-min check: `playbackBasedCpm` per viewing weekday (are weekend ads pricier?).
+3. Commit: copy PROGRESS.md + build log in → `git add .` → `git status` → `git commit -m "Session 7: Step B, weekday analysis, vidIQ terms"`.
+4. Continue the SQL roadmap: Q9 lifecycle / half-life → Q12/Q21 catalog lift → Q15 engagement → Q22 Shorts → title lab (vidIQ scores).
+5. CV: Option 1 vs Option 2 (still open).
 
 ## Phase 0 – Setup
 
@@ -46,6 +46,8 @@ _Updated: 1 Nov 2026 (end of session 6). Read this first at the start of every s
 - [ ] Impressions and CTR (YouTube Reporting API)
 - [x] vidIQ: title + thumbnail scores for all 764 public videos (external_vidiq.video_scores)
 - [x] vidIQ market: keywords (940), competitor videos (566), rising keywords (100) for 19 games
+- [x] vidIQ term metrics: 452 top search terms, 93% below the measurement floor (long tail)
+- [x] vidIQ topic research (keywords, questions, rising, outliers, comments)
 - [x] Channel-level yearly demographics + country (`--mode yearly`)
 - [x] View duration by age: NOT available via API (Studio-only), documented
 - [ ] Release-date file (title → date) matched to video IDs
@@ -65,11 +67,12 @@ _Updated: 1 Nov 2026 (end of session 6). Read this first at the start of every s
 - [x] Data-quality fixes: duplicates (5), country coverage (privacy restriction; channel-level reports added), revenue currency USD → EUR
 - [x] Ground truth: Halo playlist geography from Studio matches the pipeline (€121.75)
 - [x] Step A: region RPM (channel-level): USA 33% of views → 62% of revenue, RPM €2.78 (matches Studio)
-- [ ] Step B: game × region RPM (17 Studio playlist exports collected; loader ready)
+- [x] Step B: game × region RPM: only Halo/Spellbreak pass ≥60% coverage; Genshin "why" inconclusive
 - [x] Age mix by year (channel_demographics, yearly): 25+ share rose to ~68% in 2026 (strategy shift visible)
 - [x] Attention span: % watched fell in every length bucket 2019→2026 (e.g. 3–8 min 43.8% → 22.0%); alternative explanation: chapters
 - [x] Video duration sweet spot: 8–15 min best RPM, 15–30 min best € per video
-- [ ] Publish weekday/hour
+- [x] Viewing weekday: weekends +15–20% views, RPM flat
+- [ ] Publish weekday (Q18 query written, run next session) · publish hour
 - [ ] Lifecycle / half-life curves
 - [ ] Catalog lift vs cannibalization
 - [ ] Engagement mix vs reach
