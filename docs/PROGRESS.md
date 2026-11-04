@@ -1,9 +1,10 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 3 Nov 2026 (session 8 wrap-up). Read this first at the start of every session._
+_Updated: 4 Nov 2026 (session 9 wrap-up). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
+0. **Working rules:** metric specs and data checks live in `docs/private/` (`METRICS.md`, `checks.sql`). Run `checks.sql` after every data reload (all rows PASS). Publish day = Berlin time (`DATE(published_at, 'Europe/Berlin')`). Nothing new goes into public folders without agreement.
 1. **Lighter start: recap, no new concept first.** Review grain / fan-out, WHERE vs HAVING, views, and conditional sums `SUM(IF(...))` with one small exercise each.
 2. Q9 part 2: half-life (the day a video reaches 50% of its first-year views), using running totals `SUM() OVER`.
 3. Q12/Q21 catalog lift vs cannibalization (do burst weeks eat their own views? follows from Q18c).
@@ -76,6 +77,8 @@ _Updated: 3 Nov 2026 (session 8 wrap-up). Read this first at the start of every 
 - [x] Publish weekday (Q18): Fri best average (€18.85), Tue best median (€3.71), weekend uploads lowest RPM
 - [x] Publish weekday × game/year (Q18b): weekend RPM lower within every game and year; 2026 "flip" = one Halo video (€115)
 - [x] Upload cadence (Q18c): 2–3 uploads/week best € per video; burst-week RPM drop was mostly Genshin
+- [x] Metric specs (six lines per metric) + golden questions and standard checks, all passing (private)
+- [x] Reconciled Shorts and deleted videos against Studio's content-type export (survivorship bias documented)
 - [ ] Publish hour
 - [x] Lifecycle (Q9): flash (Destiny, Halo) vs evergreen (It Takes Two, Genshin, Bless); 365- and 60-day versions
 - [ ] Half-life (running totals)
