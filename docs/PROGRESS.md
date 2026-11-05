@@ -1,12 +1,12 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 4 Nov 2026 (session 9 wrap-up). Read this first at the start of every session._
+_Updated: 5 Nov 2026 (session 10 wrap-up). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
-0. **Working rules:** metric specs and data checks live in `docs/private/` (`METRICS.md`, `checks.sql`). Run `checks.sql` after every data reload (all rows PASS). Publish day = Berlin time (`DATE(published_at, 'Europe/Berlin')`). Nothing new goes into public folders without agreement.
-1. **Lighter start: recap, no new concept first.** Review grain / fan-out, WHERE vs HAVING, views, and conditional sums `SUM(IF(...))` with one small exercise each.
-2. Q9 part 2: half-life (the day a video reaches 50% of its first-year views), using running totals `SUM() OVER`.
+0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query in the build log gets a "Business use" block.
+1. **Recap first (10 min):** 2–3 small exercises on GROUP BY ("neither grouped nor aggregated"), window functions (PARTITION BY), mean vs median.
+2. Light check: top 10 videos uploaded at 21:00 Berlin (title, game, revenue): are the hits repeatable or luck?
 3. Q12/Q21 catalog lift vs cannibalization (do burst weeks eat their own views? follows from Q18c).
 4. Release timing: fill release dates in `manual_data/game_metadata.csv` → test "days since release" (best suspect for the weekend RPM gap).
 5. Optional: `playbackBasedCpm` per viewing weekday. CV: Option 1 vs Option 2 (still open).
@@ -79,9 +79,9 @@ _Updated: 4 Nov 2026 (session 9 wrap-up). Read this first at the start of every 
 - [x] Upload cadence (Q18c): 2–3 uploads/week best € per video; burst-week RPM drop was mostly Genshin
 - [x] Metric specs (six lines per metric) + golden questions and standard checks, all passing (private)
 - [x] Reconciled Shorts and deleted videos against Studio's content-type export (survivorship bias documented)
-- [ ] Publish hour
+- [x] Publish hour (Q20): evening uploader; 17:00 best typical video, 21:00 biggest hits
+- [x] Half-life (Q19): window functions; median half-life per game
 - [x] Lifecycle (Q9): flash (Destiny, Halo) vs evergreen (It Takes Two, Genshin, Bless); 365- and 60-day versions
-- [ ] Half-life (running totals)
 - [ ] Catalog lift vs cannibalization
 - [ ] Engagement mix vs reach
 - [ ] Shorts → long-form traffic
