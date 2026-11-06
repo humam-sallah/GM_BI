@@ -1,13 +1,13 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 5 Nov 2026 (session 10 wrap-up). Read this first at the start of every session._
+_Updated: 6 Nov 2026 (session 11 wrap-up). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
-0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query in the build log gets a "Business use" block.
-1. **Recap first (10 min):** 2–3 small exercises on GROUP BY ("neither grouped nor aggregated"), window functions (PARTITION BY), mean vs median.
-2. Light check: top 10 videos uploaded at 21:00 Berlin (title, game, revenue): are the hits repeatable or luck?
-3. Q12/Q21 catalog lift vs cannibalization (do burst weeks eat their own views? follows from Q18c).
+0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query in the build log gets a "Business use" block. Advanced queries start with the thinking stages in plain words (one stage = one CTE), agreed before any SQL.
+1. **Recap first (10 min):** walk through the Q21 lift design in plain words (old catalog, date spine, EXISTS, within-month comparison) + one small exercise.
+2. Q21 follow-ups: robustness check with the 7-day rule; launch games (7-day rule); bonus: Code Vein DLC → base-game lift.
+3. Google traffic trend: EXT_URL vs YT_SEARCH share per year (`OVER (PARTITION BY year)`).
 4. Release timing: fill release dates in `manual_data/game_metadata.csv` → test "days since release" (best suspect for the weekend RPM gap).
 5. Optional: `playbackBasedCpm` per viewing weekday. CV: Option 1 vs Option 2 (still open).
 
@@ -82,7 +82,10 @@ _Updated: 5 Nov 2026 (session 10 wrap-up). Read this first at the start of every
 - [x] Publish hour (Q20): evening uploader; 17:00 best typical video, 21:00 biggest hits
 - [x] Half-life (Q19): window functions; median half-life per game
 - [x] Lifecycle (Q9): flash (Destiny, Halo) vs evergreen (It Takes Two, Genshin, Bless); 365- and 60-day versions
-- [ ] Catalog lift vs cannibalization
+- [x] 21:00 hits check (Q20b): Genshin puzzle guides, not an hour effect
+- [x] Traffic-source mix (Q21a): search-driven channel (YouTube + Google), internal sources small
+- [x] Catalog lift vs cannibalization (Q21), long-running games: no lift (Genshin), weak cannibalization hint (Destiny)
+- [ ] Q21 robustness (7-day rule) + launch games + Code Vein DLC cross-game lift
 - [ ] Engagement mix vs reach
 - [ ] Shorts → long-form traffic
 - [ ] Title lab
