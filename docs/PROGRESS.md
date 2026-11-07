@@ -1,15 +1,14 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 6 Nov 2026 (session 11 wrap-up). Read this first at the start of every session._
+_Updated: 7 Nov 2026 (session 12 wrap-up). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
 0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query in the build log gets a "Business use" block. Advanced queries start with the thinking stages in plain words (one stage = one CTE), agreed before any SQL.
-1. **Recap first (10 min):** walk through the Q21 lift design in plain words (old catalog, date spine, EXISTS, within-month comparison) + one small exercise.
-2. Q21 follow-ups: robustness check with the 7-day rule; launch games (7-day rule); bonus: Code Vein DLC → base-game lift.
-3. Google traffic trend: EXT_URL vs YT_SEARCH share per year (`OVER (PARTITION BY year)`).
-4. Release timing: fill release dates in `manual_data/game_metadata.csv` → test "days since release" (best suspect for the weekend RPM gap).
-5. Optional: `playbackBasedCpm` per viewing weekday. CV: Option 1 vs Option 2 (still open).
+1. **Recap first (10 min):** 2–3 questions on robustness checks, the launch-hype trap, "start FROM the list you study"; answers go into the build log.
+2. **Release timing:** bring your patch/release file (linked to video titles) → merge with video IDs (Power Query) → load as a manual table (private) → test "days since release/patch" (best suspect for the weekend RPM gap and the Mortal Shell launch-week pattern).
+3. Then decide how to close Phase 2 (engagement mix, title lab) and plan the move to dbt + the public README.
+4. Optional: `playbackBasedCpm` per viewing weekday. CV: Option 1 vs Option 2 (still open).
 
 ## Phase 0 – Setup
 
@@ -85,9 +84,10 @@ _Updated: 6 Nov 2026 (session 11 wrap-up). Read this first at the start of every
 - [x] 21:00 hits check (Q20b): Genshin puzzle guides, not an hour effect
 - [x] Traffic-source mix (Q21a): search-driven channel (YouTube + Google), internal sources small
 - [x] Catalog lift vs cannibalization (Q21), long-running games: no lift (Genshin), weak cannibalization hint (Destiny)
-- [ ] Q21 robustness (7-day rule) + launch games + Code Vein DLC cross-game lift
+- [x] Q21 robustness (7-day rule) + launch games + Code Vein DLC cross-game lift: no-lift result robust; launch "lifts" = hype
+- [x] Google vs YouTube search share per year (Q21c)
 - [ ] Engagement mix vs reach
-- [ ] Shorts → long-form traffic
+- [x] Shorts → long-form traffic (Q22): practically none
 - [ ] Title lab
 - [ ] Free vs paid · release-to-publish delay · Genshin by region/version
 
