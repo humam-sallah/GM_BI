@@ -8,6 +8,11 @@ Loads (each run fully replaces the table, so re-running is safe):
      (YouTube Studio > playlist > Geography tab, Lifetime, exported as CSV)
   3. manual_data/external/vidiq_scores.csv        -> external_vidiq.video_scores
      (third-party ESTIMATES from vidIQ: title & thumbnail scores; never mix with YouTube actuals)
+  4. manual_data/game_metadata.csv                -> manual_data.game_metadata
+     (one row per game: release date, price model, platforms...; dates like 9/28/2020 or 2020-09-28)
+  5. manual_data/<game> versions release dates.csv -> manual_data.video_version
+     (one row per video: release date of the game version/expansion it covers;
+      every file matching '* versions release dates.csv' is loaded, e.g. Genshin, Destiny)
 
 In Phase 3 dbt "seeds" will take over this job; until then this script does it.
 """
@@ -79,6 +84,91 @@ VIDIQ_SCHEMA = [
     bigquery.SchemaField("error", "STRING"),
     bigquery.SchemaField("scored_at", "DATE"),
 ]
+
+
+GAME_META_SCHEMA = [
+    bigquery.SchemaField("game", "STRING"),
+    bigquery.SchemaField("franchise", "STRING"),
+    bigquery.SchemaField("release_date", "DATE"),
+    bigquery.SchemaField("price_model", "STRING"),
+    bigquery.SchemaField("art_style", "STRING"),
+    bigquery.SchemaField("live_service", "BOOL"),
+    bigquery.SchemaField("nostalgia_ip", "BOOL"),
+    bigquery.SchemaField("platforms", "STRING"),
+    bigquery.SchemaField("notes", "STRING"),
+]
+
+VIDEO_VERSION_SCHEMA = [
+    bigquery.SchemaField("video_id", "STRING"),
+    bigquery.SchemaField("version_release_date", "DATE"),
+    bigquery.SchemaField("source_file", "STRING"),
+]
+
+
+def _date(value: str | None) -> str | None:
+    """Accept 9/28/2020, 2020-09-28, 28.09.2020 or 28-Sep-20; return ISO text or None."""
+    if value is None or value.strip() == "":
+        return None
+    for fmt in ("%m/%d/%Y", "%Y-%m-%d", "%d.%m.%Y", "%d-%b-%y"):
+        try:
+            return datetime.strptime(value.strip(), fmt).date().isoformat()
+        except ValueError:
+            pass
+    raise SystemExit(f"Unreadable date: {value!r}")
+
+
+def _bool(value: str | None) -> bool | None:
+    v = (value or "").strip().lower()
+    return True if v == "true" else False if v == "false" else None
+
+
+def _read_csv(path: Path) -> list[dict]:
+    """Read a CSV saved by Excel (comma or semicolon, optional BOM); drop empty columns."""
+    text = path.read_text(encoding="utf-8-sig")
+    delim = ";" if text.splitlines()[0].count(";") > text.splitlines()[0].count(",") else ","
+    rows = []
+    for r in csv.DictReader(text.splitlines(), delimiter=delim):
+        rows.append({(k or "").strip(): (v or "").strip() for k, v in r.items() if k and k.strip()})
+    return rows
+
+
+def read_game_metadata(path: Path) -> list[dict]:
+    out = []
+    for r in _read_csv(path):
+        if not r.get("game"):
+            continue
+        out.append({
+            "game": r["game"],
+            "franchise": r.get("franchise") or None,
+            "release_date": _date(r.get("release_date")),
+            "price_model": r.get("price_model") or None,
+            "art_style": r.get("art_style") or None,
+            "live_service": _bool(r.get("live_service")),
+            "nostalgia_ip": _bool(r.get("nostalgia_ip")),
+            "platforms": r.get("platforms") or None,
+            "notes": r.get("notes") or None,
+        })
+    return out
+
+
+def read_video_versions(folder: Path) -> list[dict]:
+    """All '<game> versions release dates.csv' files -> one list (video_id, version date, file)."""
+    out, seen = [], set()
+    for path in sorted(folder.glob("* versions release dates.csv")):
+        n = 0
+        for r in _read_csv(path):
+            vid = r.get("video_id") or r.get("Content")   # Studio exports call the ID column "Content"
+            if not vid:
+                continue
+            if vid in seen:
+                raise SystemExit(f"{path.name}: video {vid} appears in more than one version file/row")
+            seen.add(vid)
+            out.append({"video_id": vid,
+                        "version_release_date": _date(r.get("version_release_date")),
+                        "source_file": path.name})
+            n += 1
+        print(f"  {path.name}: {n} videos")
+    return out
 
 
 def _key(name: str) -> str:
@@ -193,6 +283,21 @@ def main() -> None:
                 write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE))
         job.result()
         print(f"external_vidiq.market_{f.stem}: {job.output_rows} rows")
+
+    # 5. game metadata (release dates etc.) and the version/expansion date per video
+    def _load_json(rows: list[dict], table: str, schema) -> None:
+        job = client.load_table_from_json(
+            rows, f"{client.project}.{DATASET}.{table}",
+            job_config=bigquery.LoadJobConfig(
+                schema=schema, write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE))
+        job.result()
+        print(f"{table}: {len(rows)} rows loaded")
+
+    gm = md / "game_metadata.csv"
+    if gm.exists():
+        _load_json(read_game_metadata(gm), "game_metadata", GAME_META_SCHEMA)
+    print("Version files:")
+    _load_json(read_video_versions(md), "video_version", VIDEO_VERSION_SCHEMA)
 
 
 if __name__ == "__main__":

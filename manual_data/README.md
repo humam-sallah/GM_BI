@@ -10,7 +10,8 @@ Hand-kept data that YouTube cannot give us. The files themselves are private (gi
 | `external/market/video_top_terms.csv` | 500 | 3 | Top search term per video |
 | `external/market/term_metrics.csv` | 452 | 9 | Search volume and competition for those terms |
 | `external/market/rising_keywords.csv` | 100 | 12 | Rising keywords |
-| `game_metadata.csv` | per game | 9 | release_date, price_model (paid/free), art_style, live_service, nostalgia_ip |
+| `game_metadata.csv` | 18 | 9 | One row per game (DLCs separate): release_date, price_model (paid/free), art_style, live_service, nostalgia_ip, platforms |
+| `<game> versions release dates.csv` | 477 | 2+ | One row per video: release date of the game version/expansion it covers (Genshin Impact, Destiny 2) |
 | `effort_log.csv` | per video | 8 | Hours of research, recording, editing and packaging, plus a `format` value (guide, verdict, lore, short, ranking) |
 
 These files make the "revenue per hour of work" and "subscribers per 1,000 views by format" KPIs possible.

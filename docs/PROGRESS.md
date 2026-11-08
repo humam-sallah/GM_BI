@@ -1,14 +1,14 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 7 Nov 2026 (session 12 wrap-up). Read this first at the start of every session._
+_Updated: 8 Nov 2026 (session 13 wrap-up). Read this first at the start of every session._
 
 ## ▶ Next session starts with
 
 0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query in the build log gets a "Business use" block. Advanced queries start with the thinking stages in plain words (one stage = one CTE), agreed before any SQL.
-1. **Recap first (10 min):** 2–3 questions on robustness checks, the launch-hype trap, "start FROM the list you study"; answers go into the build log.
-2. **Release timing:** bring your patch/release file (linked to video titles) → merge with video IDs (Power Query) → load as a manual table (private) → test "days since release/patch" (best suspect for the weekend RPM gap and the Mortal Shell launch-week pattern).
-3. Then decide how to close Phase 2 (engagement mix, title lab) and plan the move to dbt + the public README.
-4. Optional: `playbackBasedCpm` per viewing weekday. CV: Option 1 vs Option 2 (still open).
+1. **Recap first (10 min):** COALESCE, CASE order, confounding (free vs live service), the weeks 2–4 rule and the Destiny exception; answers go into the build log.
+2. **Optional quick check:** `playbackBasedCpm` per viewing weekday (your advertiser view: weekend ads cost more).
+3. **Plan the end of Phase 2:** pick the last 1–2 SQL questions (engagement mix early vs later growth, title lab), then move to dbt + the public README / showcase queries.
+4. Metadata to do: a `free_from` date for Destiny 2 (free-to-play since 1 Oct 2019). CV: Option 1 vs Option 2 (still open).
 
 ## Phase 0 – Setup
 
@@ -51,8 +51,8 @@ _Updated: 7 Nov 2026 (session 12 wrap-up). Read this first at the start of every
 - [x] vidIQ topic research (keywords, questions, rising, outliers, comments)
 - [x] Channel-level yearly demographics + country (`--mode yearly`)
 - [x] View duration by age: NOT available via API (Studio-only), documented
-- [ ] Release-date file (title → date) matched to video IDs
-- [ ] `game_metadata.csv`: release date, paid/free, live service, shutdown date
+- [x] Version/expansion dates per video (Genshin, Destiny 2) → `manual_data.video_version` (generic loader)
+- [x] `game_metadata.csv`: release date, paid/free, live service, platforms (shutdown date still open)
 
 ## Phase 2 – SQL exploration
 
@@ -89,7 +89,9 @@ _Updated: 7 Nov 2026 (session 12 wrap-up). Read this first at the start of every
 - [ ] Engagement mix vs reach
 - [x] Shorts → long-form traffic (Q22): practically none
 - [ ] Title lab
-- [ ] Free vs paid · release-to-publish delay · Genshin by region/version
+- [x] Release-to-publish timing (Q23): weeks 2–4 after release/patch best; Destiny (flash) best in week 1
+- [x] Free vs paid (Q24): free/live = more € per video (volume), paid = higher RPM; effects can't be separated
+- [ ] Genshin by region/version (optional)
 
 ## Phase 3 – dbt
 
