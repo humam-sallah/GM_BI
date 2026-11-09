@@ -1,14 +1,13 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 9 Nov 2026 (session 14 wrap-up: Phase 2 closed). Read this first at the start of every session._
+_Updated: 9 Nov 2026 (session 15 wrap-up: dbt installed and connected). Read this first at the start of every session._
 
-## ▶ Next session starts with: Phase 3 (dbt)
+## ▶ Next session starts with: Phase 3 (dbt), first models
 
-0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query/model in the build log gets a "Business use" block and recap Q&As are logged. Advanced work starts with thinking stages in plain words (one stage = one CTE/model), agreed before any code.
-1. **Recap (10 min):** CPM vs RPM, "grains don't mix", the timing rule ("race content → fast; stuck content → later").
-2. **dbt decisions first** (ask before installing): dbt Core local vs dbt Cloud · BigQuery login (service-account key vs gcloud OAuth) · target dataset (new `analytics` vs `analysis`) · pace.
-3. **dbt setup:** install `dbt-bigquery` in `.venv` → `dbt init` in `dbt/` → `profiles.yml` outside the repo (no secrets in Git) → `dbt debug`.
-4. **First models:** `sources.yml` for `raw_youtube` + `manual_data` → staging models (`stg_videos`, `stg_video_daily`, `stg_video_revenue_daily`) → first tests (unique/not_null on `video_id`) → `dbt run` / `dbt test`.
+0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query/model in the build log gets a "Business use" block and recap Q&As are logged. Advanced work starts with thinking stages in plain words (one stage = one CTE/model), agreed before any code. **Phase 3:** explain every dbt step in plain words; log it as what → why → command → output → error/fix.
+1. **Recap (10 min):** what `dbt debug` checks (3 things) · `profiles.yml` vs `dbt_project.yml` · view vs table (materialization).
+2. **Explain GitHub's role** in the process (your question): local Git vs GitHub, what a push does, how GitHub Actions will run the pipeline + dbt in Phase 5, and why `requirements.txt` matters there.
+3. **First models** (in `dbt/gamagazine/`, run commands from that folder with `.venv` active): `sources.yml` for `raw_youtube` + `manual_data` (explained line by line) → `stg_videos` (you write first) → tests unique/not_null on `video_id` → `dbt run` / `dbt test` → then `stg_video_daily`, `stg_video_revenue_daily`.
 5. Metadata to do: a `free_from` date for Destiny 2 (free-to-play since 1 Oct 2019). CV: Option 1 vs Option 2 (still open).
 
 ## Phase 0 – Setup
@@ -98,11 +97,15 @@ _Updated: 9 Nov 2026 (session 14 wrap-up: Phase 2 closed). Read this first at th
 
 ## Phase 3 – dbt
 
-- [ ] Install dbt-bigquery, create project, connect
+- [x] Decisions: dbt Core v1 in `.venv` · service-account key · new dataset `analytics` (EU)
+- [x] Install dbt-bigquery, create project, connect (dbt-core 1.12.6 + dbt-bigquery 1.12.2 pinned stable; project `dbt/gamagazine/`; `profiles.yml` outside the repo; `dbt debug` all checks passed)
+- [x] Starter project cleaned (demo models removed; default materialization = view)
+- [x] Cost guard `maximum_bytes_billed` (1 GB) in `profiles.yml` (`dbt debug` passed)
 - [ ] Sources + staging models
 - [ ] Seeds (`playlist_game_map`, `game_metadata`, release dates)
 - [ ] Marts: game performance, video lifecycle, funnel, geo revenue, seasonality
 - [ ] Tests (incl. reconciliation) + docs/lineage
+- [ ] Later: check dbt v2 once the project runs cleanly on v1 (no deprecation warnings)
 
 ## Phase 4 – BI
 
@@ -113,6 +116,8 @@ _Updated: 9 Nov 2026 (session 14 wrap-up: Phase 2 closed). Read this first at th
 ## Phase 5 – Automation
 
 - [ ] GitHub Actions: daily ingest → dbt build → alert on failure
+- [ ] Pin `dbt-core==1.12.6` and `dbt-bigquery==1.12.2` in `requirements.txt` (decided: add when automation needs it)
+- [ ] Separate service account for dbt (read `raw_youtube`/`manual_data`, write `analytics` only)
 - [ ] Pre-publish cleanup (before the first push):
   - [x] Old build-log copy removed from git history (`git filter-repo`)
   - [x] `manual_data/` git-ignored (only its README public) and removed from history
