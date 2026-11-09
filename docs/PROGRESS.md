@@ -1,14 +1,15 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 8 Nov 2026 (session 13 wrap-up). Read this first at the start of every session._
+_Updated: 9 Nov 2026 (session 14 wrap-up: Phase 2 closed). Read this first at the start of every session._
 
-## ▶ Next session starts with
+## ▶ Next session starts with: Phase 3 (dbt)
 
-0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query in the build log gets a "Business use" block. Advanced queries start with the thinking stages in plain words (one stage = one CTE), agreed before any SQL.
-1. **Recap first (10 min):** COALESCE, CASE order, confounding (free vs live service), the weeks 2–4 rule and the Destiny exception; answers go into the build log.
-2. **Optional quick check:** `playbackBasedCpm` per viewing weekday (your advertiser view: weekend ads cost more).
-3. **Plan the end of Phase 2:** pick the last 1–2 SQL questions (engagement mix early vs later growth, title lab), then move to dbt + the public README / showcase queries.
-4. Metadata to do: a `free_from` date for Destiny 2 (free-to-play since 1 Oct 2019). CV: Option 1 vs Option 2 (still open).
+0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query/model in the build log gets a "Business use" block and recap Q&As are logged. Advanced work starts with thinking stages in plain words (one stage = one CTE/model), agreed before any code.
+1. **Recap (10 min):** CPM vs RPM, "grains don't mix", the timing rule ("race content → fast; stuck content → later").
+2. **dbt decisions first** (ask before installing): dbt Core local vs dbt Cloud · BigQuery login (service-account key vs gcloud OAuth) · target dataset (new `analytics` vs `analysis`) · pace.
+3. **dbt setup:** install `dbt-bigquery` in `.venv` → `dbt init` in `dbt/` → `profiles.yml` outside the repo (no secrets in Git) → `dbt debug`.
+4. **First models:** `sources.yml` for `raw_youtube` + `manual_data` → staging models (`stg_videos`, `stg_video_daily`, `stg_video_revenue_daily`) → first tests (unique/not_null on `video_id`) → `dbt run` / `dbt test`.
+5. Metadata to do: a `free_from` date for Destiny 2 (free-to-play since 1 Oct 2019). CV: Option 1 vs Option 2 (still open).
 
 ## Phase 0 – Setup
 
@@ -86,12 +87,14 @@ _Updated: 8 Nov 2026 (session 13 wrap-up). Read this first at the start of every
 - [x] Catalog lift vs cannibalization (Q21), long-running games: no lift (Genshin), weak cannibalization hint (Destiny)
 - [x] Q21 robustness (7-day rule) + launch games + Code Vein DLC cross-game lift: no-lift result robust; launch "lifts" = hype
 - [x] Google vs YouTube search share per year (Q21c)
-- [ ] Engagement mix vs reach
+- [x] Engagement mix vs reach → moved to Phase 7 (feature table)
 - [x] Shorts → long-form traffic (Q22): practically none
-- [ ] Title lab
+- [x] Title lab → moved to Phase 7 (feature table)
 - [x] Release-to-publish timing (Q23): weeks 2–4 after release/patch best; Destiny (flash) best in week 1
 - [x] Free vs paid (Q24): free/live = more € per video (volume), paid = higher RPM; effects can't be separated
-- [ ] Genshin by region/version (optional)
+- [x] Genshin by region/version → skipped (uneven coverage); region/version become Phase 7 features
+- [x] Ad prices (CPM) by viewing weekday (Q25): flat, so the weekend-upload gap is not an ad-price effect
+- [x] **Phase 2 closed** (top findings summarised in the private build log for the README)
 
 ## Phase 3 – dbt
 
@@ -126,7 +129,7 @@ _Updated: 8 Nov 2026 (session 13 wrap-up). Read this first at the start of every
 
 ## Phase 7 – ML / AI
 
-- [ ] Feature table (one row per video)
+- [ ] Feature table (one row per video): days after release, price model, live service, flash/evergreen, publish hour/weekday, cadence, length, vidIQ scores, early engagement, Genshin region/version → target first-year views/revenue
 - [ ] BigQuery ML: regression, clustering, classification, forecast
 - [ ] Local LLM: comment sentiment, search-intent clusters, thumbnail features
 
