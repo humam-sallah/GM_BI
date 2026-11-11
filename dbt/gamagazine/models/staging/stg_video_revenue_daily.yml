@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_video_revenue_daily
+    description: "One row per video per day: revenue (EUR) and ad metrics. Renamed from raw_youtube.video_revenue_daily."
+    columns:
+      - name: video_day_key
+        description: "video_id + '_' + day. Used to test the grain (no duplicate video/day rows)."
+        data_tests:
+          - unique
+          - not_null
+      - name: video_id
+        description: "YouTube video ID. Must exist in stg_videos."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_videos')
+                field: video_id
+      - name: day
+        description: "Viewing day."
+        data_tests:
+          - not_null
+      - name: revenue_eur
+        description: "Estimated revenue in EUR (what the channel earns). Summable."
+      - name: cpm_eur
+        description: "What advertisers pay per 1,000 ad impressions. A ratio: never SUM/AVG; rebuild as 1000 * SUM(gross_revenue_eur) / SUM(ad_impressions)."
+      - name: playback_cpm_eur
+        description: "Per 1,000 monetized playbacks. A ratio: rebuild as 1000 * SUM(gross_revenue_eur) / SUM(monetized_playbacks)."

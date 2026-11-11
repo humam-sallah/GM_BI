@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_video_traffic_source_daily
+    description: "One row per video per day per traffic source (search, suggested, external...). Renamed from raw_youtube.video_traffic_source_daily."
+    columns:
+      - name: video_day_source_key
+        description: "video_id + '_' + day + '_' + traffic_source. Used to test the grain."
+        data_tests:
+          - unique
+          - not_null
+      - name: video_id
+        description: "YouTube video ID. Must exist in stg_videos."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_videos')
+                field: video_id
+      - name: day
+        description: "Viewing day."
+        data_tests:
+          - not_null
+      - name: traffic_source
+        description: "YouTube traffic source type, e.g. YT_SEARCH, EXT_URL, RELATED_VIDEO, SHORTS."
+        data_tests:
+          - not_null
+      - name: views
+        description: "Views from this source on this day. Summable; summed over all sources it should match stg_video_daily.views (to be checked)."

@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: raw_youtube
+    description: "Raw YouTube data loaded by the Python pipeline. Read-only: dbt never changes it."
+    database: gamagazine-bi
+    schema: raw_youtube
+    tables:
+      - name: videos
+        description: "One row per video: title, publish time (UTC), duration, privacy."
+      - name: video_daily
+        description: "One row per video per day: views, watch time, likes, subscribers."
+      - name: video_revenue_daily
+        description: "One row per video per day: estimated revenue (EUR), ad impressions, CPM."
+      - name: video_traffic_source_daily
+        description: "One row per video per day per traffic source (search, suggested, external...)."
+      - name: channel_daily
+        description: "One row per day for the whole channel (includes deleted videos)."
+      - name: channel_revenue_daily
+        description: "One row per day for the whole channel: revenue (EUR), ad impressions."
+      - name: playlist_items
+        description: "One row per playlist per video: which playlist a video sits in."
+
+  - name: manual_data
+    description: "Hand-made tables (CSV files loaded by load_manual.py)."
+    database: gamagazine-bi
+    schema: manual_data
+    tables:
+      - name: playlist_game_map
+        description: "One row per playlist: which game it belongs to and its role (main/sub)."
+      - name: game_metadata
+        description: "One row per game: release date, price model, live service, platforms."
+      - name: video_version
+        description: "One row per video (Genshin, Destiny 2): release date of the version/expansion it covers."

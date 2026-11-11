@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_videos
+    description: "One row per video (public, unlisted and private). Light cleaning of raw_youtube.videos: Berlin publish date/hour and a Shorts flag."
+    columns:
+      - name: video_id
+        description: "YouTube video ID. The key of this table."
+        data_tests:
+          - unique
+          - not_null
+      - name: published_at
+        description: "Publish time in UTC (as stored by YouTube)."
+        data_tests:
+          - not_null
+      - name: privacy_status
+        description: "public, unlisted or private."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['public', 'unlisted', 'private']
+      - name: publish_date_berlin
+        description: "Publish date in Berlin time (the owner publishes from Germany)."
+      - name: publish_hour_berlin
+        description: "Publish hour (0-23) in Berlin time."
+      - name: is_short
+        description: "TRUE if duration_seconds <= 60 (approximation until creatorContentType is loaded)."

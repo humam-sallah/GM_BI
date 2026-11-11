@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_video_daily
+    description: "One row per video per day: views, watch time, engagement. Renamed from raw_youtube.video_daily (camelCase -> snake_case)."
+    columns:
+      - name: video_day_key
+        description: "video_id + '_' + day. One value per row; used to test the grain (no duplicate video/day rows)."
+        data_tests:
+          - unique
+          - not_null
+      - name: video_id
+        description: "YouTube video ID. Must exist in stg_videos."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_videos')
+                field: video_id
+      - name: day
+        description: "Viewing day (YouTube's day boundary)."
+        data_tests:
+          - not_null
+      - name: avg_view_pct
+        description: "Average % of the video watched on that day. A ratio: never SUM or plain AVG across days; weight by views."
+      - name: avg_view_duration_sec
+        description: "Average seconds watched per view on that day. A ratio: weight by views, or use watch_minutes / views."

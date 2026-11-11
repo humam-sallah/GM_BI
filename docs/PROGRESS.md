@@ -1,13 +1,15 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 9 Nov 2026 (session 15 wrap-up: dbt installed and connected). Read this first at the start of every session._
+_Updated: 11 Nov 2026 (session 16 wrap-up: sources, 4 staging models, 21 tests green). Read this first at the start of every session._
 
-## ▶ Next session starts with: Phase 3 (dbt), first models
+## ▶ Next session starts with: Phase 3 (dbt), rest of staging
 
-0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query/model in the build log gets a "Business use" block and recap Q&As are logged. Advanced work starts with thinking stages in plain words (one stage = one CTE/model), agreed before any code. **Phase 3:** explain every dbt step in plain words; log it as what → why → command → output → error/fix.
-1. **Recap (10 min):** what `dbt debug` checks (3 things) · `profiles.yml` vs `dbt_project.yml` · view vs table (materialization).
-2. **Explain GitHub's role** in the process (your question): local Git vs GitHub, what a push does, how GitHub Actions will run the pipeline + dbt in Phase 5, and why `requirements.txt` matters there.
-3. **First models** (in `dbt/gamagazine/`, run commands from that folder with `.venv` active): `sources.yml` for `raw_youtube` + `manual_data` (explained line by line) → `stg_videos` (you write first) → tests unique/not_null on `video_id` → `dbt run` / `dbt test` → then `stg_video_daily`, `stg_video_revenue_daily`.
+0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query/model in the build log gets a "Business use" block and recap Q&As are logged. Advanced work starts with thinking stages in plain words (one stage = one CTE/model), agreed before any code. **Phase 3:** explain every dbt step in plain words; log it as what → why → command → output → error/fix; the build log gets **everything** discussed (explanations, questions, check queries + results). Small steps, new words explained the first time.
+1. **Recap (10 min):** `source()` vs `ref()` · why `avg_view_pct` is never summed (sum first, divide last) · generic test vs custom test (where each lives, what "0 rows" means).
+2. **Rest of staging** (commands from `dbt/gamagazine/`, `.venv` active): `stg_channel_daily`, `stg_channel_revenue_daily`, `stg_playlist_items`, then the manual tables. **You write the test `.yml`** by answering the 4 questions (grain · required · allowed values · links); I check it.
+3. **Freshness:** first source freshness check (tables end on different days: daily 24 Oct, revenue 29 Oct).
+4. **Intermediate model** for the game label (replacing the hand-made view `analysis.video_game_label`); thinking stages agreed first.
+4b. Optional: "the pipeline in plain words" walkthrough (what each Python file does, no coding).
 5. Metadata to do: a `free_from` date for Destiny 2 (free-to-play since 1 Oct 2019). CV: Option 1 vs Option 2 (still open).
 
 ## Phase 0 – Setup
@@ -31,7 +33,7 @@ _Updated: 9 Nov 2026 (session 15 wrap-up: dbt installed and connected). Read thi
 - [x] Upload list de-duplicated + loop guard
 - [x] Country reports split; channel-level country reports added
 - [x] Revenue requested in EUR (`currency=EUR`) and all revenue reports reloaded
-- [ ] Daily incremental run tested (`--mode daily`)
+- [ ] Daily incremental run tested (`--mode daily`). Needed now: data ends 24 Oct (daily) / 29 Oct (revenue); re-login (token expired) and reload so all tables end on the same day
 - [ ] Monthly window run tested (`--mode monthly`)
 
 ## Phase 1b – Extra data (planned)
@@ -101,7 +103,14 @@ _Updated: 9 Nov 2026 (session 15 wrap-up: dbt installed and connected). Read thi
 - [x] Install dbt-bigquery, create project, connect (dbt-core 1.12.6 + dbt-bigquery 1.12.2 pinned stable; project `dbt/gamagazine/`; `profiles.yml` outside the repo; `dbt debug` all checks passed)
 - [x] Starter project cleaned (demo models removed; default materialization = view)
 - [x] Cost guard `maximum_bytes_billed` (1 GB) in `profiles.yml` (`dbt debug` passed)
-- [ ] Sources + staging models
+- [x] `sources.yml`: 2 sources (`raw_youtube`, `manual_data`), 10 tables
+- [x] Staging: `stg_videos`, `stg_video_daily`, `stg_video_revenue_daily`, `stg_video_traffic_source_daily` (views in `analytics`)
+- [x] Generic tests (unique, not_null, accepted_values, relationships): 20 passing
+- [x] First custom test `tests/assert_traffic_views_match_daily.sql` (traffic views = daily views, tolerance 10/video-day): passing
+- [x] Leftover beta plug-in `dbt-state` uninstalled (it asked for a dbt account login)
+- [ ] Staging: `channel_daily`, `channel_revenue_daily`, `playlist_items`, manual tables
+- [ ] Source freshness checks
+- [ ] Move `checks.sql` golden questions into dbt tests
 - [ ] Seeds (`playlist_game_map`, `game_metadata`, release dates)
 - [ ] Marts: game performance, video lifecycle, funnel, geo revenue, seasonality
 - [ ] Tests (incl. reconciliation) + docs/lineage
@@ -119,6 +128,8 @@ _Updated: 9 Nov 2026 (session 15 wrap-up: dbt installed and connected). Read thi
 - [ ] Pin `dbt-core==1.12.6` and `dbt-bigquery==1.12.2` in `requirements.txt` (decided: add when automation needs it)
 - [ ] Separate service account for dbt (read `raw_youtube`/`manual_data`, write `analytics` only)
 - [ ] Pre-publish cleanup (before the first push):
+  - [ ] Merge the two identical "Set up dbt project…" commits into one
+  - [ ] Replace dbt's starter text in `dbt/gamagazine/README.md`
   - [x] Old build-log copy removed from git history (`git filter-repo`)
   - [x] `manual_data/` git-ignored (only its README public) and removed from history
   - [x] Commit messages and public docs cleaned ("new chat", "AI makes games")
