@@ -1,13 +1,13 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 11 Nov 2026 (session 16 wrap-up: sources, 4 staging models, 21 tests green). Read this first at the start of every session._
+_Updated: 12 Nov 2026 (session 17 wrap-up: 6 staging models, 25 tests green; G1 + G3 pass on the models). Read this first at the start of every session._
 
 ## ▶ Next session starts with: Phase 3 (dbt), rest of staging
 
 0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query/model in the build log gets a "Business use" block and recap Q&As are logged. Advanced work starts with thinking stages in plain words (one stage = one CTE/model), agreed before any code. **Phase 3:** explain every dbt step in plain words; log it as what → why → command → output → error/fix; the build log gets **everything** discussed (explanations, questions, check queries + results). Small steps, new words explained the first time.
-1. **Recap (10 min):** `source()` vs `ref()` · why `avg_view_pct` is never summed (sum first, divide last) · generic test vs custom test (where each lives, what "0 rows" means).
-2. **Rest of staging** (commands from `dbt/gamagazine/`, `.venv` active): `stg_channel_daily`, `stg_channel_revenue_daily`, `stg_playlist_items`, then the manual tables. **You write the test `.yml`** by answering the 4 questions (grain · required · allowed values · links); I check it.
-3. **Freshness:** first source freshness check (tables end on different days: daily 24 Oct, revenue 29 Oct).
+1. **Recap (10 min):** WHERE vs conditional SUM (why MIN/MAX showed only 2025) · Compilation Error vs Database Error · which folder for dbt commands vs git commands.
+2. **Rest of staging** (dbt commands from `dbt\gamagazine`, git from the project root; draft in VS Code, not Word): `stg_playlist_items` (**write the 4 answers first**, then both files; predict whether `relationships` on video_id passes, given the Phase 2 playlist audit), then the manual tables (`playlist_game_map`, `game_metadata`, `video_version`).
+3. **Freshness:** first source freshness check (views end 24 Oct, revenue 29 Oct; RPM in marts stops at 24 Oct until the reload).
 4. **Intermediate model** for the game label (replacing the hand-made view `analysis.video_game_label`); thinking stages agreed first.
 4b. Optional: "the pipeline in plain words" walkthrough (what each Python file does, no coding).
 5. Metadata to do: a `free_from` date for Destiny 2 (free-to-play since 1 Oct 2019). CV: Option 1 vs Option 2 (still open).
@@ -108,7 +108,8 @@ _Updated: 11 Nov 2026 (session 16 wrap-up: sources, 4 staging models, 21 tests g
 - [x] Generic tests (unique, not_null, accepted_values, relationships): 20 passing
 - [x] First custom test `tests/assert_traffic_views_match_daily.sql` (traffic views = daily views, tolerance 10/video-day): passing
 - [x] Leftover beta plug-in `dbt-state` uninstalled (it asked for a dbt account login)
-- [ ] Staging: `channel_daily`, `channel_revenue_daily`, `playlist_items`, manual tables
+- [x] Staging: `stg_channel_daily`, `stg_channel_revenue_daily` (your first own test files; G1 views 2025 and G3 revenue 2025 match Studio on the models)
+- [ ] Staging: `playlist_items`, manual tables
 - [ ] Source freshness checks
 - [ ] Move `checks.sql` golden questions into dbt tests
 - [ ] Seeds (`playlist_game_map`, `game_metadata`, release dates)
