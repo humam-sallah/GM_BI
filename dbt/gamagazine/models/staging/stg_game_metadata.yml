@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_game_metadata
+    description: "Your hand-made game facts: one row per game (release date, price model, live service, platforms). From manual_data.game_metadata. One value per game: attributes that change over time (Destiny 2 paid -> free on 2019-10-01) are not tracked yet (planned: snapshot / free_from date)."
+    columns:
+      - name: game
+        description: "Game name. Must match the game names in stg_playlist_game_map exactly (case-sensitive: 'Spellbreak' is not 'spellbreak')."
+        data_tests:
+          - unique
+          - not_null
+      - name: release_date
+        description: "Release date of the game on the platform the owner played (used for release-to-publish timing, Q23)."
+        data_tests:
+          - not_null
+      - name: price_model
+        description: "free or paid (used for free vs paid, Q24)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['free', 'paid']
+      - name: live_service
+        description: "TRUE = live-service game (regular updates/events). Overlaps completely with price_model in this data (Q24)."
+        data_tests:
+          - not_null

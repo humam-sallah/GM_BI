@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_playlist_game_map
+    description: "Your hand-made map: one row per playlist with its role and game. Joined to playlists by title (renaming a playlist on YouTube breaks the link; the relationships test catches it)."
+    columns:
+      - name: playlist_title
+        description: "youtube playlist title"
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_playlist_items')
+                field: playlist_title
+      - name: playlist_role
+        description: "playlist role and relation description"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['format_shorts','game_main','genshin_region','mixed','not_ours']
+      - name: game
+        description: "Game this playlist belongs to. For label playlists it must exist in stg_game_metadata (exact spelling)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_game_metadata')
+                field: game
+              config:
+                where: "use_for_label"
+                severity: warn   # temporary: 'Code Vein DLC' (one playlist) vs DLC 1/2/3 in game_metadata; decide in the game-label model
+      - name: use_for_label
+        description: "TRUE = this playlist decides the video's game (only game_main)."
+        data_tests:
+          - not_null

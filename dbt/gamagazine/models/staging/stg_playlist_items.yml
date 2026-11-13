@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_playlist_items
+    description: "One row per playlist per video (which video sits in which playlist). From raw_youtube.playlist_items. Includes other channels' videos (Phase 2 playlist audit); they drop out in the game-label model."
+    columns:
+      - name: playlist_video_key
+        description: "playlist_id + '_' + video_id. Used to test the grain."
+        data_tests:
+          - unique
+          - not_null
+      - name: playlist_id
+        description: "YouTube playlist ID."
+        data_tests:
+          - not_null
+      - name: video_id
+        description: "YouTube video ID. Can belong to another channel, so relationships is a warning, not an error."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_videos')
+                field: video_id
+              config:
+                severity: warn
+      - name: playlist_privacy
+        description: "public, unlisted or private."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['public', 'unlisted', 'private']
