@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_video_version
+    description: "One row per video (Genshin Impact and Destiny 2 only): release date of the game version/expansion the video covers. From manual_data.video_version (your '<game> versions release dates.csv' files, loaded by load_manual.py)."
+    columns:
+      - name: video_id
+        description: "YouTube video ID. One row per video (the loader stops if a video appears twice). Must exist in stg_videos."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_videos')
+                field: video_id
+              config:
+                severity: warn   # pipeline gap (Session 19): 4 public Genshin videos missing from the API upload list; fix in youtube_data.py + reload planned, then back to error
+      - name: version_release_date
+        description: "Release date of the version/expansion (e.g. Genshin 2.0 Inazuma 2021-07-21, Destiny Forsaken 2018-09-04). Anchor date for release-to-publish timing (Q23)."
+        data_tests:
+          - not_null
+      - name: source_file
+        description: "Which CSV the row came from (one file per game). Not tested against a fixed list: file names are not business values."
+        data_tests:
+          - not_null

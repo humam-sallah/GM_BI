@@ -21,15 +21,7 @@ models:
               arguments:
                 values: ['format_shorts','game_main','genshin_region','mixed','not_ours']
       - name: game
-        description: "Game this playlist belongs to. For label playlists it must exist in stg_game_metadata (exact spelling)."
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('stg_game_metadata')
-                field: game
-              config:
-                where: "use_for_label"
-                severity: warn   # temporary: 'Code Vein DLC' (one playlist) vs DLC 1/2/3 in game_metadata; decide in the game-label model
+        description: "Game this playlist belongs to. Its link to game facts is tested on int_video_game_label.meta_game (Code Vein DLC -> DLC 1/2/3 by title)."
       - name: use_for_label
         description: "TRUE = this playlist decides the video's game (only game_main)."
         data_tests:

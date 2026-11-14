@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: int_video_game_label
+    description: "One row per video: each video with its game label and other game details"
+    columns:
+      - name: video_id
+        description: "YouTube video ID. One row per video "
+        data_tests:
+          - unique
+          - not_null
+      - name: game
+        description: "game name or (code vein DLC)"
+        data_tests:
+          - not_null
+      - name: label_source
+        description: "playlist, playlist_conflict, sub_playlist, title_rule, unknown."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['playlist', 'playlist_conflict', 'sub_playlist', 'title_rule', 'unknown']
+      - name: meta_game
+        description: "Name used to look up game facts: same as game, except Code Vein DLC videos get DLC 1/2/3 from the title."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_game_metadata')
+                field: game
+              config:
+                where: "game != 'Unknown'"
+

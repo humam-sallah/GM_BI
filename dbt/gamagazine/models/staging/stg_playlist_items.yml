@@ -14,7 +14,7 @@ models:
         data_tests:
           - not_null
       - name: video_id
-        description: "YouTube video ID. Can belong to another channel, so relationships is a warning, not an error."
+        description: "YouTube video ID. Can belong to another channel, so relationships is a warning, not an error. Session 19: of the 174 orphan rows, 167 are other creators' videos (not_ours playlists) and 7 rows are 5 own public videos missing from the API upload list (pipeline fix planned)."
         data_tests:
           - not_null
           - relationships:
