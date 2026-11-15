@@ -13,6 +13,7 @@ Options:
   --reports video_daily,video_country   only run these reports
   --days 30                             rolling window for --mode daily
   --limit-videos N                      only the N most recent videos (for testing)
+  --video-ids id1,id2                   only these videos (e.g. backfill recovered videos)
 """
 from __future__ import annotations
 
@@ -28,8 +29,8 @@ from .analytics_reports import REPORTS, REPORTS_BY_NAME, Report, ReportUnavailab
 from .auth import build_service, get_bigquery_credentials, get_credentials
 from .bq import Warehouse
 from .config import load_config
-from .youtube_data import (get_my_channel, get_playlist_items, get_video_metadata,
-                           list_upload_ids)
+from .youtube_data import (find_own_videos, get_my_channel, get_playlist_items,
+                           get_video_metadata, list_upload_ids)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -38,6 +39,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--reports", help="Comma-separated report names (default: all for this mode)")
     p.add_argument("--days", type=int, default=30, help="Rolling window for --mode daily")
     p.add_argument("--limit-videos", type=int, help="Only the N most recent videos (testing)")
+    p.add_argument("--video-ids", help="Comma-separated video IDs: load reports only for these "
+                                       "(e.g. backfill videos recovered from playlists)")
     return p.parse_args(argv)
 
 
@@ -55,21 +58,37 @@ def main(argv: list[str] | None = None) -> int:
                    cfg.bq_dataset_raw, cfg.bq_location)
     wh.ensure_dataset()
 
-    # ---- 1. Video metadata (always refreshed) ----
+    # ---- 1. Video list from two sources, then video metadata (always refreshed) ----
     channel = get_my_channel(youtube)
     print(f"Channel: {channel['snippet']['title']} ({channel['id']})")
+
+    # Source 1: the channel's upload list (YouTube silently leaves some videos out)
     upload_ids = list_upload_ids(youtube, channel["contentDetails"]["relatedPlaylists"]["uploads"])
+    print(f"Upload list: {len(upload_ids)} videos")
+
+    # Source 2: our own playlists (read before the metadata so they can fill the gaps)
+    playlist_rows = None
+    try:
+        playlist_rows = get_playlist_items(youtube, run_id)
+    except Exception as exc:  # playlists are nice-to-have; never block the main reports
+        print(f"Playlists skipped: {type(exc).__name__}: {str(exc)[:300]}")
+
+    if playlist_rows:
+        known = set(upload_ids)
+        candidates = [r["video_id"] for r in playlist_rows if r["video_id"] not in known]
+        recovered = find_own_videos(youtube, candidates, channel["id"])
+        print(f"Recovered {len(recovered)} own videos missing from the upload list"
+              + (f": {', '.join(recovered)}" if recovered else ""))
+        upload_ids = upload_ids + recovered
+
     videos = get_video_metadata(youtube, upload_ids, run_id)
     wh.replace_videos(videos)
     print(f"Loaded metadata for {len(videos)} videos -> {cfg.bq_dataset_raw}.videos")
-    try:
-        playlist_rows = get_playlist_items(youtube, run_id)
-        if playlist_rows:
-            wh.replace_playlist_items(playlist_rows)
+
+    if playlist_rows:
+        wh.replace_playlist_items(playlist_rows)
         print(f"Loaded {len(playlist_rows)} playlist entries -> "
               f"{cfg.bq_dataset_raw}.playlist_items")
-    except Exception as exc:  # playlists are nice-to-have; never block the main reports
-        print(f"Playlists skipped: {type(exc).__name__}: {str(exc)[:300]}")
     if args.mode == "metadata":
         print("Done (metadata only).")
         return 0
@@ -77,6 +96,12 @@ def main(argv: list[str] | None = None) -> int:
     videos.sort(key=lambda v: v["published_at"] or "", reverse=True)
     if args.limit_videos:
         videos = videos[: args.limit_videos]
+    if args.video_ids:
+        wanted = {v.strip() for v in args.video_ids.split(",") if v.strip()}
+        videos = [v for v in videos if v["video_id"] in wanted]
+        missing = wanted - {v["video_id"] for v in videos}
+        print(f"Only these videos: {len(videos)} of {len(wanted)} requested"
+              + (f" (not on the channel: {', '.join(sorted(missing))})" if missing else ""))
     published = {v["video_id"]: date.fromisoformat(v["published_at"][:10]) for v in videos}
 
     # ---- 2. Decide which reports and which date windows ----

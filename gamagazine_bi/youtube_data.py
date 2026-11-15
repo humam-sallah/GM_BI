@@ -63,6 +63,26 @@ def list_upload_ids(youtube, uploads_playlist_id: str) -> list[str]:
         seen_tokens.add(page_token)
 
 
+def find_own_videos(youtube, candidate_ids: list[str], channel_id: str) -> list[str]:
+    """Which of these video IDs belong to our channel?
+
+    Used as a second source for the video list: YouTube's upload list silently leaves
+    some videos out (Session 19: 5 public videos missing). Our own playlists contain them,
+    mixed with other creators' videos, so we keep only IDs whose channel is ours.
+    Deleted or private-to-others videos simply don't come back from the API.
+    """
+    own: list[str] = []
+    unique_ids = list(dict.fromkeys(candidate_ids))  # de-duplicate, keep order
+    for i in range(0, len(unique_ids), 50):          # the API accepts 50 IDs per request
+        resp = youtube.videos().list(
+            part="snippet", id=",".join(unique_ids[i : i + 50]), maxResults=50,
+        ).execute(num_retries=5)
+        for v in resp.get("items", []):
+            if v.get("snippet", {}).get("channelId") == channel_id:
+                own.append(v["id"])
+    return own
+
+
 def get_video_metadata(youtube, video_ids: list[str], run_id: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     loaded_at = datetime.now(timezone.utc).isoformat()

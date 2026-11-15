@@ -1,16 +1,23 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 14 Nov 2026 (session 19 wrap-up: staging complete + first intermediate model; 11 models, 54 tests: 52 pass, 2 warnings from the 5 missing videos). Read this first at the start of every session._
+_Updated: 15 Nov 2026 (session 20 wrap-up: first mart; new 7-step shipping plan; step 1 nearly done: 5 missing videos fixed, daily + monthly modes tested, dbt 69 nodes with 1 permanent warning, checks.sql 9/9). Read this first at the start of every session._
 
-## ▶ Next session starts with: Phase 3 (dbt), rest of staging
+## ▶ Priority (decided 15 Nov 2026): ship a thin end-to-end slice. Do the steps in order; don't start a step before the previous one is done.
+
+1. **Pipeline health:** ~~publish the OAuth app~~ moved to step 4 (Branding page needs a public home page + privacy policy; decided 15 Nov) · ✅ 5 missing videos fixed (upload list + own playlists filtered by channelId; "Recovered 5" every run; 880 = Studio) · ✅ 5 videos backfilled (`--video-ids`) · ✅ `--mode daily` and `--mode monthly` tested · ✅ video_version test back to error; playlist_items stays warn (167 = other creators' videos, permanent by design) · ✅ checks.sql 9/9 PASS (G5 now 98.3%) · ⏭ **NEXT: "pipeline in plain words" walkthrough, starting with your question: what are `--mode backfill / daily / monthly / metadata / yearly`, who created them, are they Python or dbt, who decided what runs daily vs monthly?** Then the quiz until you can explain `ingest.py`, `auth.py`, `bq.py` without notes. Quick check first: do all daily tables end on 12 Nov?
+2. **Consistency pass on public files (no new content):** one phase numbering (README, PHASE_PLAN, PROGRESS), README status = today · one number each for videos, views, search share (list every place they differ) · remove the CTR 3.9% → 11.5% claim; "doubled RPM" → "new uploads earn 2.2× the RPM of the back catalog" · replace the dbt starter README and starter comments in `dbt_project.yml` · create `docs/DATA_NOTES.md` from Part G.
+3. **Star schema in dbt** (Kimball basics with Excel analogies first): `dim_video`, `dim_game`, `dim_date`, `fct_video_daily`, `fct_video_traffic_daily` · rebuild `mart_game_performance` on them + parity check · join the playlist map on playlist_id · title rules → seed · dbt_utils (`unique_combination_of_columns` instead of CONCAT keys) · negative "days since publish" check + rule · windowed columns only after monetization start (RDR2/Battlefield/Destiny trap, Session 20) · source freshness · golden questions → dbt tests · dbt docs + lineage screenshot.
+4. **First push to GitHub:** repo name **`youtube-content-analytics`** (github.com/humam-sallah) · pre-publish checklist (Phase 5 list below) + secret scan of the full history · decide: real EUR, rounded, or indexed · then **publish the OAuth app**: Branding page → home page = repo URL, privacy policy = `PRIVACY.md` in the repo (fallback if github.com is refused as authorized domain: humam-sallah.github.io) → Audience → Publish → new token → verify 8 days later that no re-login is needed.
+5. **One dashboard, max. 3 pages:** Looker Studio public link (overview, game 2×2, lifecycle/timing); every page answers one decision; RPM as a measure (sum/sum). Then the same model in Power BI (DAX measures, time intelligence; pbix + screenshots, no public link).
+6. **GitHub Actions:** daily ingest → dbt build → alert on failure; separate service account for dbt; status badge.
+7. **README as the recruiter page:** screenshot + live link, architecture, 5 findings with the decision each changed, lineage, limitations, honest AI-use line; 3-minute walkthrough video.
+
+**Parked until 1–7 are done (don't suggest):** Phase 1b extra reports, local LLM, BigQuery ML, more vidIQ, dbt v2. Friend's channel: cancelled (videos deleted). After shipping, pick ONE: revenue per effort hour, or a single forecast.
+
+**Every session:** end with 3 mock interview questions on what we built; update `CV_BULLETS.md` only with numbers you can defend with a query.
 
 0. **Working rules:** metric specs, data checks and the SQL cheat sheet live in `docs/private/` (`METRICS.md`, `checks.sql`, `SQL_CHEATSHEET.md`). Run `checks.sql` after every data reload (all rows PASS). Publish day/hour = Berlin time. Nothing new goes into public folders without agreement. Every query/model in the build log gets a "Business use" block and recap Q&As are logged. Advanced work starts with thinking stages in plain words (one stage = one CTE/model), agreed before any code. **Phase 3:** explain every dbt step in plain words; log it as what → why → command → output → error/fix; the build log gets **everything** discussed (explanations, questions, check queries + results). Small steps, new words explained the first time.
-1. **Recap (10 min):** why gluing extra columns into a key weakens `unique` · in a relationships test, what are the tested column, `to` and `field`? · what a parity check (EXCEPT DISTINCT both ways) proves.
-2. **First mart:** `game performance` (one row per game: videos, views, revenue, RPM, € per video mean + median; long videos, game ≠ 'Unknown'; RPM cut at the last day both views and revenue have). Thinking stages first; builds on `int_video_game_label`, `stg_video_daily`, `stg_video_revenue_daily`.
-3. **Freshness:** first source freshness check (views end 24 Oct, revenue 29 Oct).
-4. Later (Phase 1): pipeline fix for the 5 missing videos + reload, then set the two warn tests back to error.
-4b. Optional: "the pipeline in plain words" walkthrough (what each Python file does, no coding).
-5. Metadata to do: a `free_from` date for Destiny 2 (free-to-play since 1 Oct 2019). CV: Option 1 vs Option 2 (still open).
+Open small items: Destiny 2 `free_from` date (snapshot idea, step 3) · CV: Option 1 vs Option 2.
 
 ## Phase 0 – Setup
 
@@ -33,9 +40,10 @@ _Updated: 14 Nov 2026 (session 19 wrap-up: staging complete + first intermediate
 - [x] Upload list de-duplicated + loop guard
 - [x] Country reports split; channel-level country reports added
 - [x] Revenue requested in EUR (`currency=EUR`) and all revenue reports reloaded
-- [ ] **Video list incomplete (found Session 19):** Studio 880 videos vs 875 loaded; 5 public videos missing from the API upload list (`n1Ce2Jf-LUI`, `duKASIy_KHU`, `qOORQQ0gWx8`, `1l2pmoRGB14`, `-gwC-U5VFfY`). Fix `youtube_data.py`: upload list + video IDs from own playlists, keep only our channel's videos (videos.list `snippet.channelId`); then reload and set the dbt warn tests back to error.
-- [ ] Daily incremental run tested (`--mode daily`). Needed now: data ends 24 Oct (daily) / 29 Oct (revenue); re-login (token expired) and reload so all tables end on the same day
-- [ ] Monthly window run tested (`--mode monthly`)
+- [x] Video list fixed (Session 20): second source = own playlists filtered by channel; 5 videos recovered and backfilled; `--mode daily` and `--mode monthly` tested (data now to 12 Nov)
+- [x] ~~**Video list incomplete (found Session 19):**~~ Studio 880 videos vs 875 loaded; 5 public videos missing from the API upload list (`n1Ce2Jf-LUI`, `duKASIy_KHU`, `qOORQQ0gWx8`, `1l2pmoRGB14`, `-gwC-U5VFfY`). Fix `youtube_data.py`: upload list + video IDs from own playlists, keep only our channel's videos (videos.list `snippet.channelId`); then reload and set the dbt warn tests back to error.
+- [x] Daily incremental run tested (`--mode daily`, 15 Nov: 14 Oct → 12 Nov, all daily reports)
+- [x] Monthly window run tested (`--mode monthly`, 15 Nov: October; video_demographics 0 rows = privacy threshold)
 
 ## Phase 1b – Extra data (planned)
 
@@ -117,8 +125,10 @@ _Updated: 14 Nov 2026 (session 19 wrap-up: staging complete + first intermediate
 - [ ] Source freshness checks
 - [ ] Move `checks.sql` golden questions into dbt tests
 - [ ] Seeds (`playlist_game_map`, `game_metadata`, release dates)
-- [ ] Marts: game performance, video lifecycle, funnel, geo revenue, seasonality
+- [x] First mart `mart_game_performance` (table): lifetime totals + RPM + mean/median per video, 30/90-day age-fair columns, small-sample flag, cut at the last common day (to be rebuilt on the star schema in step 3)
+- [ ] Further marts: lifecycle/timing (for the dashboard pages in step 5)
 - [ ] Tests (incl. reconciliation) + docs/lineage
+- [ ] **Revenue per hour of effort (your idea, Session 20):** classify each video's format (guide vs walkthrough…) from its title; seed `effort_assumptions.csv` (format → hours = multiplier × video length, e.g. guide 3×, walkthrough 1×); real days/hours from an effort log for new games; mart column `revenue_per_effort_hour` (+ a sensitivity check of the multipliers)
 - [ ] Later: check dbt v2 once the project runs cleanly on v1 (no deprecation warnings)
 
 ## Phase 4 – BI

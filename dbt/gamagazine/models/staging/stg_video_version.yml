@@ -13,8 +13,6 @@ models:
               arguments:
                 to: ref('stg_videos')
                 field: video_id
-              config:
-                severity: warn   # pipeline gap (Session 19): 4 public Genshin videos missing from the API upload list; fix in youtube_data.py + reload planned, then back to error
       - name: version_release_date
         description: "Release date of the version/expansion (e.g. Genshin 2.0 Inazuma 2021-07-21, Destiny Forsaken 2018-09-04). Anchor date for release-to-publish timing (Q23)."
         data_tests:
