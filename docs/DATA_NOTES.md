@@ -17,7 +17,7 @@ What the data can and cannot say, and the rules the models follow because of it.
 - **Publish day/hour** use Berlin time (`Europe/Berlin`); `published_at` is stored in UTC, and daily data follows YouTube's own day boundary, so "day 0" can shift by one day for some videos.
 - **Ratios are rebuilt, never averaged:** RPM = 1000 × SUM(revenue) / SUM(views); averages of daily ratios (CPM, % watched) are weighted by views.
 - **Small samples:** games with fewer than 10 videos are flagged, not ranked on ratios.
-- **Game label** comes from the playlist map (main playlist → sub-playlist → title rule → 'Unknown'). The map is joined by playlist title, so renaming a playlist on YouTube breaks the link; a dbt relationships test catches it.
+- **Game label** comes from the playlist map (main playlist → sub-playlist → title rule → 'Other games'). The map is joined by playlist title, so renaming a playlist on YouTube breaks the link; a dbt relationships test catches it.
 - **Game attributes are one value per game** (e.g. Destiny 2 was paid until 1 Oct 2019 and free afterwards); changes over time are not tracked yet.
 - **Price model and live service overlap completely** in this data (all free games are live service), so their effects can't be separated.
 

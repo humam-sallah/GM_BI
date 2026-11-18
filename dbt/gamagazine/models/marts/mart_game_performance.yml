@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: mart_game_performance
-    description: "One row per game (long videos only, game != 'Unknown'). Totals and efficiency side by side for the game 2x2 page. Views and revenue are cut at the last day both sources have (data_until). Small games are kept and flagged, not removed."
+    description: "One row per game (long videos only, game != 'Other games'). Totals and efficiency side by side for the game 2x2 page. Views and revenue are cut at the last day both sources have (data_until). Small games are kept and flagged, not removed."
     columns:
       - name: game
         description: "Game label from int_video_game_label."

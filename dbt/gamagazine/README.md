@@ -14,7 +14,7 @@ Transforms the raw YouTube data in BigQuery (`raw_youtube`, `manual_data`) into 
 ## Models
 
 - **Staging:** `stg_videos`, `stg_video_daily`, `stg_video_revenue_daily`, `stg_video_traffic_source_daily`, `stg_channel_daily`, `stg_channel_revenue_daily`, `stg_playlist_items`, `stg_playlist_game_map`, `stg_game_metadata`, `stg_video_version`
-- **Intermediate:** `int_video_game_label` (game per video: main playlist → sub-playlist → title rule → 'Unknown'; `meta_game` links to game facts)
+- **Intermediate:** `int_video_game_label` (game per video: main playlist → sub-playlist → title rule → 'Other games'; `meta_game` links to game facts)
 - **Marts:** `mart_game_performance` (one row per game: totals, RPM, mean and median revenue per video, first-30/90-day age-fair columns, small-sample flag)
 
 ## Tests

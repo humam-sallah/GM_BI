@@ -28,5 +28,5 @@ models:
                 to: ref('stg_game_metadata')
                 field: game
               config:
-                where: "game != 'Unknown'"
+                where: "game != 'Other games'"
 

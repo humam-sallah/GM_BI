@@ -20,7 +20,7 @@ videos AS (                     -- 2. long, labelled videos only
     FROM {{ ref('int_video_game_label') }} AS g
     JOIN {{ ref('stg_videos') }} AS v USING (video_id)
     WHERE v.is_short = FALSE
-      AND g.game != 'Unknown'
+      AND g.game != 'Other games'
 ),
 
 views_per_video AS (            -- 3. per video: lifetime views + views in the first 30 / 90 days

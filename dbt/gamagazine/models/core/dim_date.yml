@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar dimension: one row per day from 2018-07-01 (channel start) to the last data day, including days with zero views. Used to slice every fact by year, month, week and weekday (and for Power BI time intelligence)."
+    columns:
+      - name: day
+        description: "The calendar day. The key of this table; facts join on it."
+        data_tests:
+          - unique
+          - not_null
+      - name: weekday_number
+        description: "ISO weekday: Monday = 1 ... Sunday = 7 (BigQuery's DAYOFWEEK counts Sunday = 1, so it is converted)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+      - name: is_weekend
+        description: "TRUE on Saturday and Sunday."
+        data_tests:
+          - not_null
+      - name: month_start
+        description: "First day of the month (for monthly charts)."
+      - name: week_start
+        description: "Monday of the ISO week (for weekly charts)."

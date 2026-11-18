@@ -47,7 +47,7 @@ labelled AS (
     SELECT
   v.video_id,
   v.title,
-  COALESCE(IF(pl.game_count = 1, pl.game, NULL), bl.game, tl.game, 'Unknown') AS game,
+  COALESCE(IF(pl.game_count = 1, pl.game, NULL), bl.game, tl.game, 'Other games') AS game,
   CASE
     WHEN pl.game_count = 1 THEN 'playlist'
     WHEN pl.game_count > 1 THEN 'playlist_conflict'
