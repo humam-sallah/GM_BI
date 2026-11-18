@@ -1,16 +1,10 @@
-
-# Name your project! Project names should contain only lowercase characters
-# and underscores. A good package name should reflect your organization's
-# name or the intended use of these models
+# dbt project for the YouTube content analytics pipeline (BigQuery).
 name: 'gamagazine'
 version: '1.0.0'
 
-# This setting configures which "profile" dbt uses for this project.
+# Connection settings live in profiles.yml (outside the repository).
 profile: 'gamagazine'
 
-# These configurations specify where dbt should look for different types of files.
-# The `model-paths` config, for example, states that models in this project can be
-# found in the "models/" directory. You probably won't need to change these!
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
@@ -18,16 +12,12 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
-clean-targets:         # directories to be removed by `dbt clean`
+clean-targets:         # removed by `dbt clean`
   - "target"
   - "dbt_packages"
 
-
-# Configuring models
-# Full documentation: https://docs.getdbt.com/docs/configuring-models
-
-# Default: every model is built as a VIEW (a saved query, no stored data).
-# Later, marts that dashboards read often can be switched to tables.
+# Default: models are views (saved queries). Marts that dashboards read often
+# set materialized='table' in their own file.
 models:
   gamagazine:
     +materialized: view

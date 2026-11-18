@@ -12,6 +12,6 @@ Hand-kept data that YouTube cannot give us. The files themselves are private (gi
 | `external/market/rising_keywords.csv` | 100 | 12 | Rising keywords |
 | `game_metadata.csv` | 18 | 9 | One row per game (DLCs separate): release_date, price_model (paid/free), art_style, live_service, nostalgia_ip, platforms |
 | `<game> versions release dates.csv` | 477 | 2+ | One row per video: release date of the game version/expansion it covers (Genshin Impact, Destiny 2) |
-| `effort_log.csv` | per video | 8 | Hours of research, recording, editing and packaging, plus a `format` value (guide, verdict, lore, short, ranking) |
+| `effort_log.csv` (planned, not created yet) | per video | 8 | Hours of research, recording, editing and packaging, plus a `format` value (guide, verdict, lore, short, ranking) |
 
-These files make the "revenue per hour of work" and "subscribers per 1,000 views by format" KPIs possible.
+The playlist map and game metadata feed the game label and game attributes in the dbt models. The planned effort log would make a "revenue per hour of work" KPI possible.

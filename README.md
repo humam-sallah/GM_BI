@@ -1,8 +1,10 @@
 # Gamagazine BI: YouTube Content Analytics Pipeline
 
-An end-to-end BI project on real data from my own YouTube channel, **Gamagazine** (gaming guides since 2018, 500+ videos, 7.5M+ views, ~99% of traffic from search).
+An end-to-end BI project on real data from the YouTube channel **Gamagazine** (gaming guides since 2018: 880 videos, 7.8M views, ~88% of video views from search: 45% YouTube search, 43% external links, mostly Google).
 
-The analysis behind this pipeline changed the channel's content strategy. Choosing games by audience age and geography and rewriting titles from search-term data lifted RPM on new uploads from **€1.13 to €2.48** and CTR from **3.9% to 11.5%**. This project turns that manual, CSV-based analysis into an automated, tested and documented BI system.
+The analysis behind this pipeline shapes the channel's content strategy: which games to cover, video length, publish timing and search-led titles. This project turns that manual, CSV-based analysis into an automated, tested and documented BI system.
+
+**Status (18 Nov 2026):** ingestion done (full history + daily/monthly runs, data up to 12 Nov 2026); dbt modeling in progress (staging layer, game label, first mart; 12 models and 57 tests in one `dbt build`). Known limitations: [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md).
 
 ## Architecture
 
@@ -12,8 +14,8 @@ The analysis behind this pipeline changed the channel's content strategy. Choosi
  YouTube Analytics API v2 ─┐                            raw_youtube   (bronze)
  YouTube Data API v3 ──────┼─► Python (this repo) ───►     │  dbt: staging   (silver)  ─►  Power BI (semantic model, DAX)
  manual_data/*.csv ────────┘   GitHub Actions daily        │  dbt: marts     (gold)    ─►  Looker Studio (public live link)
- (game metadata, effort log)                               └─ dbt tests + freshness  ─►  alerts on failure
-                                                         Phase 7: BigQuery ML forecast + local-LLM labelling/summaries
+ (playlist → game map,                                     └─ dbt tests + freshness  ─►  alerts on failure
+  game metadata)                                         Later (Phase 7): BigQuery ML forecast
 ```
 
 ## Phases
@@ -21,19 +23,20 @@ The analysis behind this pipeline changed the channel's content strategy. Choosi
 | # | Phase | Output | Status |
 |---|---|---|---|
 | 0 | Setup | Google Cloud project, APIs, OAuth, Python/Git/VS Code | ✅ |
-| 1 | **Ingestion** | Python loader: full history backfill + daily/monthly incremental, idempotent loads, load log | ← **now** |
-| 2 | Modeling (dbt) | staging → intermediate → marts; star schema; tests; docs | |
-| 3 | BI | Power BI report on BigQuery + Looker Studio public dashboard | |
-| 4 | Automation | GitHub Actions: ingest → `dbt build` → alert on failure | |
-| 5 | Data quality & observability | freshness checks, reconciliation (video sums vs channel totals), data-health page | |
-| 6 | Documentation | data dictionary, KPI glossary, decision log, 3-min video walkthrough | |
-| 7 | AI layer | BigQuery ML views forecast/anomalies; local LLM to label titles & search intents and write a weekly summary (reviewed by a human) | |
+| 1 | Ingestion | Python loader: full history backfill + daily/monthly runs, idempotent loads, load log | ✅ |
+| 2 | SQL exploration | reconciliation against YouTube Studio, then business questions (game value, timing, lifecycle, traffic) | ✅ |
+| 3 | **Modeling (dbt)** | staging → intermediate → marts; star schema; tests; docs + lineage | ← **now** |
+| 4 | BI | Looker Studio public dashboard + Power BI report on the marts | |
+| 5 | Automation | GitHub Actions: ingest → `dbt build` → alert on failure | |
+| 6 | Quality & documentation | freshness checks, reconciliation tests, data dictionary, KPI glossary, walkthrough video | |
+| 7 | ML / AI | later: BigQuery ML forecast | |
 
 ## Raw tables (Phase 1)
 
 | Table | Grain | Source |
 |---|---|---|
-| `videos` | 1 row per video (latest snapshot) | Data API |
+| `videos` | 1 row per video (latest snapshot) | Data API (upload list + own playlists) |
+| `playlist_items` | playlist × video (latest snapshot) | Data API |
 | `channel_daily`, `channel_revenue_daily` | day | Analytics API |
 | `video_daily` | video × day | views, watch time, avg view duration/%, subs gained/lost, likes, comments, shares |
 | `video_revenue_daily` | video × day | estimated revenue, ad revenue, monetized playbacks, playback-based CPM |
@@ -51,6 +54,14 @@ Design choices worth explaining in an interview:
 - **Monthly partitioning and clustering by `video_id`:** queries only scan what they need, which keeps cost at about €0.
 - **Graceful degradation:** if YouTube rejects a metric combination, the query retries with a smaller fallback list. Optional reports are skipped and everything is recorded in `_load_log`.
 - **Raw layer keeps YouTube's own column names;** renaming happens in dbt staging.
+
+## KPIs the marts produce
+
+- Revenue, RPM, views and subscribers per 1,000 views by game, video and month (RPM always rebuilt as sum ÷ sum)
+- Revenue per video, mean and median, lifetime and over the first 30/90 days after publishing (age-fair)
+- Lifecycle: share of first-year views in week 1 / month 1, half-life per game
+- Publish timing: weekday, hour (Berlin) and days after a game's release
+- Traffic mix per video and game (search vs suggested vs external vs browse)
 
 ## How to run
 

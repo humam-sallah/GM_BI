@@ -97,7 +97,7 @@ Look at the `_load_log` table: every report should be `success`, or `skipped` fo
 python -m gamagazine_bi.ingest --mode backfill
 ```
 
-With 500+ videos this makes a few thousand API calls and can take 30–90 minutes. You can leave it running. Re-running is safe: it replaces what it loads and never duplicates.
+With about 880 videos this makes a few thousand API calls and can take 30–90 minutes. You can leave it running. Re-running is safe: it replaces what it loads and never duplicates.
 
 ## 9. After it works
 
