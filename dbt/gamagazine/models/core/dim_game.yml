@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: dim_game
+    description: "Game dimension: one row per game as named in the game facts (Code Vein DLC 1/2/3 are separate rows), plus one 'Other games' row (unknown member) for videos of games without a playlist. Keyed by meta_game; dashboards show game_group."
+    columns:
+      - name: meta_game
+        description: "Game name as in the game facts (manual game_metadata). The key of this table; dim_video.meta_game points to it."
+        data_tests:
+          - unique
+          - not_null
+      - name: game_group
+        description: "Name shown in dashboards: 'Code Vein DLC 1/2/3' -> 'Code Vein DLC'; every other game keeps its name."
+        data_tests:
+          - not_null
+      - name: release_date
+        description: "Release date on the platform the owner played. Empty only for the 'Other games' bucket."
+        data_tests:
+          - not_null:
+              config:
+                where: "meta_game != 'Other games'"
+      - name: price_model
+        description: "free or paid. Empty only for the 'Other games' bucket."
+        data_tests:
+          - not_null:
+              config:
+                where: "meta_game != 'Other games'"
+          - accepted_values:
+              arguments:
+                values: ['free', 'paid']
+      - name: live_service
+        description: "TRUE = live-service game. Overlaps completely with price_model in this data. Empty only for the 'Other games' bucket."
+        data_tests:
+          - not_null:
+              config:
+                where: "meta_game != 'Other games'"

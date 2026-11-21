@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_video
+    description: "one row per video with its descriptive labels (game, length group, publish date and hour, privacy) for slicing the facts"
+    columns:
+      - name: video_id
+        description: "video ID. The key of this table; facts join on it."
+        data_tests:
+          - unique
+          - not_null
+      - name: publish_date_berlin
+        description: "video publish date."
+        data_tests:
+          - not_null
+      - name: game
+        description: "game title."
+        data_tests:
+          - not_null
+      - name: meta_game
+        description: "Name used to look up game facts in dim_game: same as game, except Code Vein DLC videos get DLC 1/2/3 from the title. Every value must exist in dim_game."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_game')
+                field: meta_game
+      - name: is_short
+        description: "short or long video."
+        data_tests:
+          - not_null
+      - name: duration_bucket
+        description: "Length group: 'Short', '01-03 min', '03-08 min', '08-15 min', '15-30 min', '30+ min' (leading zeros keep them sorted)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Short', '01-03 min', '03-08 min', '08-15 min', '15-30 min', '30+ min']
+      - name: label_source
+        description: "playlist, playlist_conflict, sub_playlist, title_rule, unknown."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['playlist', 'playlist_conflict', 'sub_playlist', 'title_rule', 'unknown']
+      - name: privacy_status
+        description: "public, unlisted or private."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['public', 'unlisted', 'private']
