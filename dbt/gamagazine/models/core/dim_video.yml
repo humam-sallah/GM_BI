@@ -48,3 +48,16 @@ models:
           - accepted_values:
               arguments:
                 values: ['public', 'unlisted', 'private']
+      - name: release_anchor_date
+        description: "The release date a video responds to: its version/expansion date if it has one (Genshin, Destiny), otherwise its game's release date. Empty only for 'Other games'."
+        data_tests:
+          - not_null:
+              config:
+                where: "meta_game != 'Other games'"
+      - name: release_anchor_source
+        description: "Where release_anchor_date came from: 'version' (version file), 'game' (game facts) or 'none' (Other games)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['version', 'game', 'none']

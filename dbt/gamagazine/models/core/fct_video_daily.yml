@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: fct_video_daily
+    description: "One row per video per day: views, watch time, subs,comments, revenues,impressions ."
+    columns:
+      - name: video_day_key
+        description: "video_id + '_' + day. One value per row; used to test the grain (no duplicate video/day rows)."
+        data_tests:
+          - unique
+          - not_null
+      - name: video_id
+        description: "YouTube video ID. Must exist in dim_video."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_video')
+                field: video_id
+      - name: day
+        description: "Viewing day .Must exist in dim_date."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: day
+      - name: views
+        description: "Views of this video on this day."
+        data_tests:
+          - not_null
+      - name: avg_view_pct_x_views
+        description: "Helper for weighted % watched: for any group, SUM(this) / SUM(views)."
+  

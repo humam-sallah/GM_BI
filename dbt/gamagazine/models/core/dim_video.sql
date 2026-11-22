@@ -14,6 +14,12 @@ SELECT
     v.is_short,
     v.privacy_status,
     vv.version_release_date,
+    COALESCE(vv.version_release_date, dg.release_date) AS release_anchor_date,
+    CASE
+    WHEN vv.version_release_date IS NOT NULL THEN 'version'
+    WHEN dg.release_date IS NOT NULL THEN 'game'
+    ELSE 'none'
+    END AS release_anchor_source,
     MOD(EXTRACT(DAYOFWEEK FROM v.publish_date_berlin) + 5, 7) + 1 AS publish_weekday_number,
     CASE
      WHEN v.is_short THEN 'Short'
@@ -26,3 +32,4 @@ SELECT
 FROM {{ ref('int_video_game_label') }} AS g
 JOIN {{ ref('stg_videos') }} AS v USING (video_id)
 LEFT JOIN {{ ref('stg_video_version') }} AS vv USING (video_id)
+LEFT JOIN {{ ref('dim_game') }} AS dg USING (meta_game)
