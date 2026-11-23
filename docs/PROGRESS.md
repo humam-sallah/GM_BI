@@ -1,6 +1,6 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 23 Nov 2026 (M2 done; M3: dim_date, dim_video, dim_game, fct_video_daily built; days since publish counted from the UTC publish date, with a test; 5 missing videos fixed, daily + monthly modes tested, dbt 75 nodes with 1 permanent warning, checks.sql 9/9)._
+_Updated: 23 Nov 2026 (M2 done; M3: dim_date, dim_video, dim_game, fct_video_daily built; days since publish counted from the UTC publish date, with a test; 5 missing videos fixed, daily + monthly modes tested, full dbt build 23 Nov: 107 passed, 1 permanent warning, checks.sql 9/9)._
 
 ## ▶ Milestones (decided 15 Nov 2026): ship a thin end-to-end slice. M1–M7 in order; don't start a milestone before the previous one is done. (Milestones are separate from the phase numbers 0–7 below.)
 
