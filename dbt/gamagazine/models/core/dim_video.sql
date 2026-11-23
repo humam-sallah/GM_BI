@@ -9,6 +9,7 @@ SELECT
     g.genshin_region,
     v.published_at,
     v.publish_date_berlin,
+    v.publish_date_utc,
     v.publish_hour_berlin,
     v.duration_seconds,
     v.is_short,

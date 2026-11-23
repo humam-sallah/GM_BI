@@ -31,4 +31,6 @@ models:
           - not_null
       - name: avg_view_pct_x_views
         description: "Helper for weighted % watched: for any group, SUM(this) / SUM(views)."
+      - name: days_since_publish
+        description: "counts the difference from the UTC publish date."
   

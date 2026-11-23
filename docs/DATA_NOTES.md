@@ -1,6 +1,6 @@
 # Data notes: known limitations
 
-What the data can and cannot say, and the rules the models follow because of it. Status: 18 Nov 2026 (data up to 12 Nov 2026).
+What the data can and cannot say, and the rules the models follow because of it. Status: 23 Nov 2026 (data up to 12 Nov 2026).
 
 ## Coverage
 
@@ -14,7 +14,8 @@ What the data can and cannot say, and the rules the models follow because of it.
 ## Definitions and rules
 
 - **Shorts** are approximated as `duration_seconds <= 60` until YouTube's content-type dimension is loaded; long videos shorter than 60 s are rare.
-- **Publish day/hour** use Berlin time (`Europe/Berlin`); `published_at` is stored in UTC, and daily data follows YouTube's own day boundary, so "day 0" can shift by one day for some videos.
+- **Publish day/hour** use Berlin time (`Europe/Berlin`); `published_at` is stored in UTC.
+- **Days since publish** are counted from the UTC publish date (`publish_date_utc`), because the daily numbers behave as if their day starts no earlier than the UTC date: none of the 802 videos with daily data has views before its UTC publish date, while 15 videos had views on the Berlin day before (published at Berlin hours 0–1). Google's documentation describes report days in Pacific time; this data does not follow that, and the difference is not explained. A dbt test (`assert_no_views_before_publish`) guards the rule.
 - **Ratios are rebuilt, never averaged:** RPM = 1000 × SUM(revenue) / SUM(views); averages of daily ratios (CPM, % watched) are weighted by views.
 - **Small samples:** games with fewer than 10 videos are flagged, not ranked on ratios.
 - **Game label** comes from the playlist map (main playlist → sub-playlist → title rule → 'Other games'). The map is joined by playlist title, so renaming a playlist on YouTube breaks the link; a dbt relationships test catches it.

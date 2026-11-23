@@ -10,7 +10,11 @@ models:
           - unique
           - not_null
       - name: publish_date_berlin
-        description: "video publish date."
+        description: "the date in Berlin time, used for weekday and hour analysis"
+        data_tests:
+          - not_null
+      - name: publish_date_utc
+        description: "Publish date on the UTC clock, the clock of the daily numbers; used for days_since_publish."
         data_tests:
           - not_null
       - name: game

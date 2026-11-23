@@ -23,5 +23,7 @@ models:
         description: "Publish date in Berlin time (the owner publishes from Germany)."
       - name: publish_hour_berlin
         description: "Publish hour (0-23) in Berlin time."
+      - name: publish_date_utc
+        description: "Publish date on the UTC clock (the clock of the daily numbers); used for days_since_publish."
       - name: is_short
         description: "TRUE if duration_seconds <= 60 (approximation until creatorContentType is loaded)."
