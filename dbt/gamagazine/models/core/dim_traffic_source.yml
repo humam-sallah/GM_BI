@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: dim_traffic_source
+    description: "traffic source dimension: one row per traffic source categorized in a source group."
+    columns:
+      - name: traffic_source
+        description: "video view traffic source."
+        data_tests:
+          - unique
+          - not_null
+      - name: source_group
+        description: "under which source group does the traffic group falls."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['search_websites', 'yt_page', 'direct_unknown', 'advertising', 'yt_suggest']

@@ -1,0 +1,17 @@
+﻿traffic_source,source_group
+YT_SEARCH,search_websites
+EXT_URL,search_websites
+YT_OTHER_PAGE,yt_page
+SUBSCRIBER,yt_page
+PLAYLIST,yt_page
+END_SCREEN,yt_page
+YT_CHANNEL,yt_page
+NOTIFICATION,yt_page
+ANNOTATION,yt_page
+HASHTAGS,yt_page
+SOUND_PAGE,yt_page
+NO_LINK_OTHER,direct_unknown
+ADVERTISING,advertising
+RELATED_VIDEO,yt_suggest
+SHORTS,yt_suggest
+SHORTS_CONTENT_LINKS,yt_suggest

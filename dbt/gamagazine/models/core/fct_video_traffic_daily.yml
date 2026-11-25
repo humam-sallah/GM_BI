@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: fct_video_traffic_daily
+    description: "One row per video per day per traffic source: views and watch minutes; groups via dim_traffic_source."
+    columns:
+      - name: video_day_source_key
+        description: "video_id + '_' + day + '_' + traffic_source. Used to test the grain."
+        data_tests:
+          - unique
+          - not_null
+      - name: video_id
+        description: "YouTube video ID. Must exist in dim_video."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_video')
+                field: video_id
+      - name: day
+        description: "Viewing day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: day
+      - name: traffic_source
+        description: "YouTube traffic source type, e.g. YT_SEARCH, EXT_URL, RELATED_VIDEO, SHORTS."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_traffic_source')
+                field: traffic_source
+              config:
+                severity: warn
+      - name: views
+        description: "Views from this source on this day. Summable summed over all sources it should match."
+        data_tests:
+          - not_null

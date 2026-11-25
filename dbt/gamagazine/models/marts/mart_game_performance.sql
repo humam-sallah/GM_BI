@@ -14,67 +14,54 @@ WITH cutoff AS (                -- 1. last day BOTH views and revenue have (view
 
 videos AS (                     -- 2. long, labelled videos only
     SELECT
-        g.video_id,
-        g.game,
-        v.publish_date_berlin
-    FROM {{ ref('int_video_game_label') }} AS g
-    JOIN {{ ref('stg_videos') }} AS v USING (video_id)
-    WHERE v.is_short = FALSE
-      AND g.game != 'Other games'
+        video_id,
+        game,
+        publish_date_utc
+    FROM {{ ref('dim_video') }}
+    WHERE is_short = FALSE
+      AND game != 'Other games'
 ),
-
-views_per_video AS (            -- 3. per video: lifetime views + views in the first 30 / 90 days
+sums_per_video AS (     -- 3. per video, from the fact: lifetime + first 30 / 90 days
     SELECT
-        d.video_id,
-        SUM(d.views)         AS views,
-        SUM(d.watch_minutes) AS watch_minutes,
-        SUM(d.net_subs)      AS net_subs,
-        SUM(IF(DATE_DIFF(d.day, x.publish_date_berlin, DAY) BETWEEN 0 AND 29, d.views, 0)) AS views_30d,
-        SUM(IF(DATE_DIFF(d.day, x.publish_date_berlin, DAY) BETWEEN 0 AND 89, d.views, 0)) AS views_90d
-    FROM {{ ref('stg_video_daily') }} AS d
+        f.video_id,
+        SUM(f.views)         AS views,
+        SUM(f.watch_minutes)           AS watch_minutes,
+        SUM(f.net_subs)           AS net_subs,
+        SUM(f.revenue_eur)   AS revenue_eur,
+        SUM(IF(f.days_since_publish BETWEEN 0 AND 29, f.views, 0))       AS views_30d,
+        SUM(IF(f.days_since_publish BETWEEN 0 AND 89, f.views, 0))      AS views_90d,
+        SUM(IF(f.days_since_publish BETWEEN 0 AND 29, f.revenue_eur, 0))         AS revenue_30d,
+        SUM(IF(f.days_since_publish BETWEEN 0 AND 89, f.revenue_eur, 0))         AS revenue_90d
+    FROM {{ ref('fct_video_daily') }} AS f
     JOIN videos AS x USING (video_id)
-    WHERE d.day <= (SELECT last_day FROM cutoff)
-    GROUP BY d.video_id
+    WHERE f.day <= (SELECT last_day FROM cutoff)
+    GROUP BY f.video_id
 ),
-
-revenue_per_video AS (          -- 4. per video: lifetime revenue + revenue in the first 30 / 90 days
-    SELECT
-        r.video_id,
-        SUM(r.revenue_eur) AS revenue_eur,
-        SUM(IF(DATE_DIFF(r.day, x.publish_date_berlin, DAY) BETWEEN 0 AND 29, r.revenue_eur, 0)) AS revenue_30d,
-        SUM(IF(DATE_DIFF(r.day, x.publish_date_berlin, DAY) BETWEEN 0 AND 89, r.revenue_eur, 0)) AS revenue_90d
-    FROM {{ ref('stg_video_revenue_daily') }} AS r
-    JOIN videos AS x USING (video_id)
-    WHERE r.day <= (SELECT last_day FROM cutoff)
-    GROUP BY r.video_id
-),
-
-per_video AS (                  -- 5. one row per video; no views/revenue = 0, not excluded
+per_video AS (                  -- 4. one row per video; no views/revenue = 0, not excluded
     SELECT
         x.video_id,
         x.game,
-        x.publish_date_berlin,
-        IFNULL(pv.views, 0)          AS views,
-        IFNULL(pv.watch_minutes, 0)  AS watch_minutes,
-        IFNULL(pv.net_subs, 0)       AS net_subs,
-        IFNULL(rv.revenue_eur, 0)    AS revenue_eur,
-        IFNULL(pv.views_30d, 0)      AS views_30d,
-        IFNULL(pv.views_90d, 0)      AS views_90d,
-        IFNULL(rv.revenue_30d, 0)    AS revenue_30d,
-        IFNULL(rv.revenue_90d, 0)    AS revenue_90d,
+        x.publish_date_utc,
+        IFNULL(s.views, 0)          AS views,
+        IFNULL(s.watch_minutes, 0)  AS watch_minutes,
+        IFNULL(s.net_subs, 0)       AS net_subs,
+        IFNULL(s.revenue_eur, 0)    AS revenue_eur,
+        IFNULL(s.views_30d, 0)      AS views_30d,
+        IFNULL(s.views_90d, 0)      AS views_90d,
+        IFNULL(s.revenue_30d, 0)    AS revenue_30d,
+        IFNULL(s.revenue_90d, 0)    AS revenue_90d,
         -- a window only counts if the video is old enough to have lived through all of it
-        x.publish_date_berlin <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 29 DAY) AS has_30d,
-        x.publish_date_berlin <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 89 DAY) AS has_90d
+        x.publish_date_utc <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 29 DAY) AS has_30d,
+        x.publish_date_utc <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 89 DAY) AS has_90d
     FROM videos AS x
-    LEFT JOIN views_per_video   AS pv USING (video_id)
-    LEFT JOIN revenue_per_video AS rv USING (video_id)
+    LEFT JOIN sums_per_video   AS s USING (video_id)
 )
 
-SELECT                          -- 6. one row per game
+SELECT                          -- 5. one row per game
     game,
     COUNT(*)                                                    AS videos,
-    MIN(publish_date_berlin)                                    AS first_video_date,
-    MAX(publish_date_berlin)                                    AS last_video_date,
+    MIN(publish_date_utc)                                    AS first_video_date,
+    MAX(publish_date_utc)                                    AS last_video_date,
 
     -- lifetime (rewards old games)
     SUM(views)                                                  AS views,
