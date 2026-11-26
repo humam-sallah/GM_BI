@@ -11,6 +11,7 @@ SELECT
     v.publish_date_berlin,
     v.publish_date_utc,
     v.publish_hour_berlin,
+    v.publish_date_utc >= DATE('{{ var("monetization_start_date") }}') AS published_after_monetization,
     v.duration_seconds,
     v.is_short,
     v.privacy_status,

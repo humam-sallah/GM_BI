@@ -36,6 +36,6 @@ models:
               config:
                 severity: warn
       - name: views
-        description: "Views from this source on this day. Summable summed over all sources it should match."
+        description: "views of this video on this day from this traffic source; summed over all sources = the day's views."
         data_tests:
           - not_null

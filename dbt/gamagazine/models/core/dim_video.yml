@@ -65,3 +65,7 @@ models:
           - accepted_values:
               arguments:
                 values: ['version', 'game', 'none']
+      - name: published_after_monetization
+        description: "first day the channel could earn ad revenue."
+        data_tests:
+          - not_null

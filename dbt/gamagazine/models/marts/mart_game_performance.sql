@@ -16,7 +16,8 @@ videos AS (                     -- 2. long, labelled videos only
     SELECT
         video_id,
         game,
-        publish_date_utc
+        publish_date_utc,
+        published_after_monetization
     FROM {{ ref('dim_video') }}
     WHERE is_short = FALSE
       AND game != 'Other games'
@@ -50,9 +51,9 @@ per_video AS (                  -- 4. one row per video; no views/revenue = 0, n
         IFNULL(s.views_90d, 0)      AS views_90d,
         IFNULL(s.revenue_30d, 0)    AS revenue_30d,
         IFNULL(s.revenue_90d, 0)    AS revenue_90d,
-        -- a window only counts if the video is old enough to have lived through all of it
-        x.publish_date_utc <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 29 DAY) AS has_30d,
-        x.publish_date_utc <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 89 DAY) AS has_90d
+        -- a window only counts if the video is old enough to have lived through all of it and published after monetization started (var monetization_start_date).
+        x.publish_date_utc <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 29 DAY) AND x.published_after_monetization AS has_30d,
+        x.publish_date_utc <= DATE_SUB((SELECT last_day FROM cutoff), INTERVAL 89 DAY) AND x.published_after_monetization AS has_90d
     FROM videos AS x
     LEFT JOIN sums_per_video   AS s USING (video_id)
 )

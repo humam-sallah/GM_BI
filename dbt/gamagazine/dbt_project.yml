@@ -21,3 +21,5 @@ clean-targets:         # removed by `dbt clean`
 models:
   gamagazine:
     +materialized: view
+vars:
+  monetization_start_date: '2019-02-20'   # first day the channel could earn ad revenue
