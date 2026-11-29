@@ -1,6 +1,6 @@
 # Gamagazine BI: Progress Checklist
 
-_Updated: 26 Nov 2026 (M2 done; M3 essentials done: dim_date, dim_video, dim_game, dim_traffic_source, fct_video_daily, fct_video_traffic_daily built; game mart moved onto the star; days since publish counted from the UTC publish date, with a test; 5 missing videos fixed, daily + monthly modes tested, full dbt build 23 Nov: 107 passed, 1 permanent warning, checks.sql 9/9)._
+_Updated: 29 Nov 2026 (M4 done: public repo GM_BI, OAuth app published; M3 essentials done: dim_date, dim_video, dim_game, dim_traffic_source, fct_video_daily, fct_video_traffic_daily built; game mart moved onto the star; days since publish counted from the UTC publish date, with a test; 5 missing videos fixed, daily + monthly modes tested, full dbt build 23 Nov: 107 passed, 1 permanent warning, checks.sql 9/9)._
 
 ## ▶ Milestones (decided 15 Nov 2026): ship a thin end-to-end slice. M1–M7 in order; don't start a milestone before the previous one is done. Order from 25 Nov: M3 essentials → M4 → M5 (Looker Studio) → M7 README; then M6, Power BI and M3b. (Milestones are separate from the phase numbers 0–7 below.)
 
@@ -8,7 +8,7 @@ _Updated: 26 Nov 2026 (M2 done; M3 essentials done: dim_date, dim_video, dim_gam
 **M2.** **Consistency pass on public files:** ✅ one phase numbering (0 Setup · 1 Ingestion · 2 SQL exploration · 3 dbt · 4 BI · 5 Automation · 6 Quality & docs · 7 ML/AI) in README, PROGRESS, dbt README; milestones renamed M1–M7 · ✅ `PHASE_PLAN.md` merged into README (KPI list) and deleted · ✅ one number each, checked with a query on 18 Nov: **880 videos (770 public), 7.8M lifetime views (7,797,261), ~88% of video views from search (45.3% YouTube search + 42.8% external links, mostly Google)** · ✅ CTR 3.9% → 11.5% claim and the €1.13 → €2.48 / "doubled RPM" claims removed; the "2.2× the RPM of the back catalog" line stays out until it is reproduced with a query (definition + query in M7) · ✅ dbt starter README and `dbt_project.yml` starter comments replaced · ✅ `docs/DATA_NOTES.md` created from the known limitations · ✅ `manual_data/README.md`: effort log marked as planned · ⏭ your review of the changed public files, then commit.
 **M3.** **Star schema in dbt:** ✅ design agreed (Kimball; `dim_game` keyed by meta_game + game_group; unlabelled bucket = 'Other games') · ✅ `dim_date` (3,057 days) · ✅ `dim_video` (880 videos, duration buckets) · ✅ `dim_game` (19 rows incl. 'Other games' unknown member; dim_video.meta_game → dim_game tested) · ✅ `release_anchor_date` + `release_anchor_source` in dim_video (version 477 / game 268 / none 135) · ✅ `fct_video_daily` (video × day; links to dim_video and dim_date tested) · ✅ negative days-since-publish check: 15 videos had views on the Berlin day before their publish date; `days_since_publish` now counts from the UTC publish date (`publish_date_utc`), guarded by the test `assert_no_views_before_publish` · ✅ `fct_video_traffic_daily` (1,362,140 rows = staging) + `dim_traffic_source` from the first seed `traffic_source_map.csv` (16 sources → 5 groups; reproduces 88.1% of video views from search and websites) · ✅ `mart_game_performance` rebuilt on `dim_video` + `fct_video_daily` (16 games) · ✅ revenue fix: `fct_video_daily` built from the union of video-day keys of both reports (+5,885 revenue-only days, €19.94); parity vs the old mart passes (remaining differences = the UTC shift and 1 cent rounding); test `assert_fct_revenue_matches_staging` · ✅ monetization rule: 30/90-day revenue columns only for videos published on or after 20 Feb 2019 (dbt variable `monetization_start_date`, column `published_after_monetization` in dim_video) · ✅ dbt docs + lineage screenshot (`docs/lineage.png`) · **M3 essentials done (26 Nov).** ⏭ next: M4.
 **M3b (robustness extras, after M7; decided 25 Nov: ship first):** join the playlist map on playlist_id · title rules → seed · dbt_utils (`unique_combination_of_columns` instead of CONCAT keys) · source freshness · golden questions → dbt tests.
-**M4.** **First push to GitHub:** repo name **`GM_BI`** (github.com/humam-sallah; decided 29 Nov: no channel name or topic keywords in the repo name) · pre-publish checklist (Phase 5 list below) + secret scan of the full history + **review all commit messages and squash/reword any that mention learning sessions before the first push** · decide: real EUR, rounded, or indexed · then **publish the OAuth app**: Branding page → home page = repo URL, privacy policy = `PRIVACY.md` in the repo (fallback if github.com is refused as authorized domain: humam-sallah.github.io) → Audience → Publish → new token → verify 8 days later that no re-login is needed.
+**M4.** **First push to GitHub: ✅ done 29 Nov 2026.** Public repo **`GM_BI`** (github.com/humam-sallah/GM_BI; no channel name or topic keywords in the repo name) · ✅ secret scan of the full history (file names + contents: clean) · ✅ commit messages reworded, duplicate merged, original commit dates kept · ✅ real EUR figures stay public · ✅ `PRIVACY.md` · ✅ YouTube login reduced to read-only scopes (BigQuery only via the service account) · ✅ OAuth app published (In production) · ⏭ check on or after 6 Dec that no weekly re-login is needed.
 **M5.** **One dashboard, max. 3 pages:** Looker Studio public link (overview, game 2×2, lifecycle/timing); every page answers one decision; RPM as a measure (sum/sum). Then the same model in Power BI (DAX measures, time intelligence; pbix + screenshots, no public link).
 **M6.** **GitHub Actions:** daily ingest → dbt build → alert on failure; separate service account for dbt; status badge.
 **M7.** **README as the recruiter page:** screenshot + live link, architecture, 5 findings with the decision each changed, lineage, limitations, honest AI-use line; 3-minute walkthrough video. · Finding to reproduce with a query before use: RPM of **new uploads** (from the first Halo video, end of July 2026, after a long publishing break) vs the **back catalog** (everything published before), both measured over the **same months** (Aug 2026 onward).
@@ -26,7 +26,7 @@ Open small items: Destiny 2 `free_from` date (snapshot idea, M3).
 - [x] Python venv, Git, VS Code, GitHub account
 - [x] `.env` configured
 - [x] BigQuery service account → `secrets/bq_service_account.json`
-- [ ] OAuth consent screen → **Publish app** (needed before automation)
+- [x] OAuth consent screen → **Publish app** (29 Nov 2026; verify on or after 6 Dec)
 - [x] Build log moved to private, git-ignored folder (`docs/private/`)
 
 ## Phase 1 – Ingestion
@@ -143,15 +143,15 @@ Open small items: Destiny 2 `free_from` date (snapshot idea, M3).
 - [ ] Pin `dbt-core==1.12.6` and `dbt-bigquery==1.12.2` in `requirements.txt` (decided: add when automation needs it)
 - [ ] Separate service account for dbt (read `raw_youtube`/`manual_data`, write `analytics` only)
 - [ ] Pre-publish cleanup (before the first push):
-  - [ ] Merge the two identical "Set up dbt project…" commits into one
+  - [x] Merge the two identical "Set up dbt project…" commits into one
   - [ ] Replace dbt's starter text in `dbt/gamagazine/README.md`
   - [x] Old build-log copy removed from git history (`git filter-repo`)
   - [x] `manual_data/` git-ignored (only its README public) and removed from history
   - [x] Commit messages and public docs cleaned ("new chat", "AI makes games")
-  - [ ] Decide which channel results to show recruiters (PROGRESS.md has real € figures and RPMs): keep, round, or move to a README summary
-  - [ ] README "Privacy and AI use" line: keep or reword (kept for now)
-  - [ ] Delete `C:\projects\gamagazine-bi-backup` once everything checks out
-- [ ] Push repository to GitHub (public, without private docs)
+  - [x] Decide which channel results to show recruiters: real figures kept (29 Nov) (PROGRESS.md has real € figures and RPMs): keep, round, or move to a README summary
+  - [x] README privacy line reworded ("Privacy and ownership", 29 Nov)
+  - [x] Delete `C:\projects\gamagazine-bi-backup` (29 Nov)
+- [x] Push repository to GitHub (public, without private docs): github.com/humam-sallah/GM_BI, 29 Nov 2026
 
 ## Phase 6 – Quality and documentation
 
