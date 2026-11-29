@@ -77,6 +77,6 @@ python -m gamagazine_bi.ingest --mode backfill --limit-videos 3
 python -m gamagazine_bi.ingest --mode backfill
 ```
 
-## Privacy and AI use
+## Privacy and ownership
 
-Credentials stay local (`secrets/` and `.env` are git-ignored), and every scope is read-only. AI assistance was used for drafting code. The schema, metric definitions, validation and every business conclusion are my own. The Phase 7 AI step runs on a local model so that the same pipeline pattern could handle sensitive customer data without sending it to a cloud provider.
+Credentials stay local (`secrets/` and `.env` are git-ignored), and every API scope is read-only. The data model, metric definitions, validation and every business conclusion are my own.

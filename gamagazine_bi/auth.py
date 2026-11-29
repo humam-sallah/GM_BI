@@ -74,8 +74,8 @@ def get_bigquery_credentials(cfg: Config, youtube_creds: Credentials):
     has no rights in your Google Cloud project. So BigQuery uses its own identity:
     a service account (a robot user inside the project) with BigQuery roles.
 
-    Order: BQ_SERVICE_ACCOUNT_JSON env var (automation) -> key file in secrets/ ->
-    fall back to the YouTube login (works only if that account owns the project).
+    Order: BQ_SERVICE_ACCOUNT_JSON env var (automation) -> key file in secrets/.
+    The YouTube login is read-only and has no BigQuery rights, so there is no fallback.
     """
     from google.oauth2 import service_account
 
@@ -87,9 +87,9 @@ def get_bigquery_credentials(cfg: Config, youtube_creds: Credentials):
     if cfg.bq_service_account_file.exists():
         return service_account.Credentials.from_service_account_file(
             str(cfg.bq_service_account_file), scopes=bq_scopes)
-    print(f"No service account key at {cfg.bq_service_account_file}; "
-          "using the YouTube login for BigQuery.")
-    return youtube_creds
+    raise FileNotFoundError(
+        f"No BigQuery service account key found at {cfg.bq_service_account_file}.\n"
+        "Put the key file there, or set the BQ_SERVICE_ACCOUNT_JSON environment variable.")
 
 
 def _save(cfg: Config, creds: Credentials) -> None:
