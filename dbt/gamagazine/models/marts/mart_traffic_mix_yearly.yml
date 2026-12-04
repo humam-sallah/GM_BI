@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: mart_traffic_mix_yearly
+    description: "One row per year per source group: views and watch minutes; groups via dim_traffic_source."
+    columns:
+      - name: year_group_key
+        description: "year + '_'  + source_group. Used to test the grain."
+        data_tests:
+          - unique
+          - not_null
+      - name: views
+        description: "Views from this source group in this year."
+        data_tests:
+          - not_null
+      - name: year
+        description: "Viewing year."
+        data_tests:
+          - not_null
+      - name: source_group
+        description: "Business group of the traffic source (5 groups; 'unmapped' = a new YouTube source)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['search_websites', 'yt_page', 'direct_unknown', 'advertising', 'yt_suggest']
+              config:
+                severity: warn
+
