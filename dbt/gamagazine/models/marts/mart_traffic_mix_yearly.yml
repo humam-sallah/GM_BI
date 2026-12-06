@@ -2,15 +2,19 @@ version: 2
 
 models:
   - name: mart_traffic_mix_yearly
-    description: "One row per year per source group: views and watch minutes; groups via dim_traffic_source."
+    description: "One row per year per traffic source, with its business group (via dim_traffic_source): views, watch minutes, videos. Answers: where do the views come from, and how has that changed?"
     columns:
-      - name: year_group_key
-        description: "year + '_'  + source_group. Used to test the grain."
+      - name: year_source_key
+        description: "year + '_' + traffic_source. Used to test the grain (one row per year per source)."
         data_tests:
           - unique
           - not_null
       - name: views
-        description: "Views from this source group in this year."
+        description: "Views from this traffic source in this year."
+        data_tests:
+          - not_null
+      - name: traffic_source
+        description: "YouTube traffic source type (e.g. YT_SEARCH, EXT_URL, PLAYLIST)."
         data_tests:
           - not_null
       - name: year
