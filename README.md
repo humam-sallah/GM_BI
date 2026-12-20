@@ -1,5 +1,7 @@
 # Gamagazine BI: YouTube Content Analytics Pipeline
 
+[![Daily data refresh](https://github.com/humam-sallah/GM_BI/actions/workflows/daily-refresh.yml/badge.svg)](https://github.com/humam-sallah/GM_BI/actions/workflows/daily-refresh.yml)
+
 An end-to-end BI project on real data from the YouTube channel **Gamagazine** (gaming guides since 2018: 880 videos, 7.8M views). Python loads eight years of YouTube data into BigQuery, dbt turns it into a tested star schema, and a public four-page dashboard answers three questions: which games' videos earned the most, where the views come from, and how fast a game's videos peak and fade.
 
 **▶ Live dashboard (Looker Studio, 4 pages):** [open the dashboard](https://datastudio.google.com/reporting/0a7aeaaf-08d3-4f2e-b325-710a0830142f)
@@ -42,14 +44,14 @@ Every number above comes from a query on the modelled tables, and the warehouse 
 
 ## How it is built
 
-- **Ingestion (Python):** YouTube Analytics + Data API → BigQuery; full history plus daily and monthly runs; read-only API scopes.
+- **Ingestion (Python):** YouTube Analytics + Data API → BigQuery; full history, then refreshed automatically every day by GitHub Actions (load → dbt build → tests, email alert on failure); read-only API scopes.
 - **Modelling (dbt):** staging → intermediate → star schema (dimensions for date, video, game and traffic source; daily facts) → marts for games, traffic mix and lifecycle. 20 models, 100+ automated tests.
-- **Quality:** reconciled to YouTube Studio; tests caught and fixed silent data gaps along the way.
+- **Quality:** reconciled to YouTube Studio; tests caught and fixed silent data gaps along the way; the video list keeps every video it has seen, so deleting or reorganising videos never rewrites past totals.
 - **Dashboard (Looker Studio):** one question per page; ratios rebuilt from sums; default views that hide games with too few videos; curves measured per game (shape, not size).
 
 ![dbt lineage](docs/lineage.png)
 
-**Status (Dec 2026):** ingestion, modelling and the Looker Studio dashboard are done (data up to 16 Dec 2026). In progress: a Power BI version and daily automation with GitHub Actions. Known limitations: [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md).
+**Status (Dec 2026):** ingestion, modelling, daily automation (GitHub Actions) and the Looker Studio dashboard are done; the data refreshes every morning (YouTube's numbers arrive about 3 days late). In progress: a Power BI version. Known limitations: [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md).
 
 ## Architecture
 
@@ -60,7 +62,7 @@ Every number above comes from a query on the modelled tables, and the warehouse 
  YouTube Data API v3 ──────┼─► Python (this repo) ───►     │  dbt: staging → core (star schema) → marts
  manual_data/*.csv ────────┘                               │                               ─►  Looker Studio (public live link)
  (playlist → game map,                                     └─ dbt tests                    ─►  Power BI (planned)
-  game metadata)                Planned: GitHub Actions daily run + alert on failure
+  game metadata)                GitHub Actions: daily run + email alert on failure
 ```
 
 <details>
