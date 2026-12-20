@@ -47,11 +47,11 @@ models:
               arguments:
                 values: ['playlist', 'playlist_conflict', 'sub_playlist', 'title_rule', 'unknown']
       - name: privacy_status
-        description: "public, unlisted or private."
+        description: "public, unlisted, private, or deleted (removed from YouTube; kept with its last known metadata so its history stays in every total)."
         data_tests:
           - accepted_values:
               arguments:
-                values: ['public', 'unlisted', 'private']
+                values: ['public', 'unlisted', 'private', 'deleted']
       - name: release_anchor_date
         description: "The release date a video responds to: its version/expansion date if it has one (Genshin, Destiny), otherwise its game's release date. Empty only for 'Other games'."
         data_tests:

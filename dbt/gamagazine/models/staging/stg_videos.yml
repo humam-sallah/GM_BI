@@ -14,11 +14,11 @@ models:
         data_tests:
           - not_null
       - name: privacy_status
-        description: "public, unlisted or private."
+        description: "public, unlisted, private, or deleted (removed from YouTube; kept with its last known metadata so its history stays in every total)."
         data_tests:
           - accepted_values:
               arguments:
-                values: ['public', 'unlisted', 'private']
+                values: ['public', 'unlisted', 'private', 'deleted']
       - name: publish_date_berlin
         description: "Publish date in Berlin time (the owner publishes from Germany)."
       - name: publish_hour_berlin

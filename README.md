@@ -49,7 +49,7 @@ Every number above comes from a query on the modelled tables, and the warehouse 
 
 ![dbt lineage](docs/lineage.png)
 
-**Status (Dec 2026):** ingestion, modelling and the Looker Studio dashboard are done (data up to 12 Nov 2026). In progress: a Power BI version and daily automation with GitHub Actions. Known limitations: [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md).
+**Status (Dec 2026):** ingestion, modelling and the Looker Studio dashboard are done (data up to 16 Dec 2026). In progress: a Power BI version and daily automation with GitHub Actions. Known limitations: [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md).
 
 ## Architecture
 

@@ -95,6 +95,11 @@ def report_schema(report: Report) -> list[bigquery.SchemaField]:
     return fields
 
 
+def _json_safe(value: Any) -> Any:
+    """BigQuery returns dates/timestamps as Python objects; JSON loads need text."""
+    return value.isoformat() if hasattr(value, "isoformat") else value
+
+
 class Warehouse:
     def __init__(self, client: bigquery.Client, dataset: str, location: str):
         self.client = client
@@ -172,9 +177,35 @@ class Warehouse:
         self._run(sql, params)
         return self._append(table_id, report_schema(report), rows)
 
+    def stored_videos(self) -> dict[str, dict[str, Any]]:
+        """The video rows the last run stored, by video_id ({} on the very first run).
+
+        Used so that the video list never forgets a video: deleted videos keep their
+        last known metadata (title, publish date, duration) next to their history.
+        """
+        try:
+            rows = self.client.query(f"SELECT * FROM `{self.dataset_id}.videos`",
+                                     location=self.location).result()
+        except NotFound:
+            return {}
+        return {r["video_id"]: {k: _json_safe(v) for k, v in r.items()} for r in rows}
+
+    def history_video_ids(self) -> set[str]:
+        """Every video ID that has daily history (views, revenue or traffic rows)."""
+        ids: set[str] = set()
+        for table in ("video_daily", "video_revenue_daily", "video_traffic_source_daily"):
+            try:
+                rows = self.client.query(
+                    f"SELECT DISTINCT video_id FROM `{self.dataset_id}.{table}`",
+                    location=self.location).result()
+            except NotFound:
+                continue
+            ids.update(r["video_id"] for r in rows)
+        return ids
+
     def replace_videos(self, rows: list[dict[str, Any]]) -> int:
         return self._truncate_load("videos", VIDEOS_SCHEMA, rows,
-                                   "Latest metadata snapshot of every upload.")
+                                   "Every video ever seen: latest metadata; deleted videos keep their last known metadata (privacy_status = deleted).")
 
     def replace_playlist_items(self, rows: list[dict[str, Any]]) -> int:
         return self._truncate_load("playlist_items", PLAYLIST_ITEMS_SCHEMA, rows,

@@ -81,9 +81,38 @@ def main(argv: list[str] | None = None) -> int:
               + (f": {', '.join(recovered)}" if recovered else ""))
         upload_ids = upload_ids + recovered
 
-    videos = get_video_metadata(youtube, upload_ids, run_id)
-    wh.replace_videos(videos)
-    print(f"Loaded metadata for {len(videos)} videos -> {cfg.bq_dataset_raw}.videos")
+    # Source 3: every video stored before or with daily history (the list never forgets).
+    # Dec 2026: merging two playlists made 25 unlisted videos drop out of both lists.
+    # Every known ID is re-checked; only YouTube's answer decides whether it still exists.
+    stored = wh.stored_videos()
+    known_ids = set(stored) | wh.history_video_ids()
+    missing_known = sorted(known_ids - set(upload_ids))
+    kept = find_own_videos(youtube, missing_known, channel["id"])
+    if kept:
+        print(f"Kept {len(kept)} known videos missing from both lists: {', '.join(kept)}")
+    upload_ids = upload_ids + kept
+
+    videos = get_video_metadata(youtube, upload_ids, run_id)  # live videos only
+
+    # Videos YouTube no longer returns are deleted: keep them with their last known
+    # metadata, so their past views and revenue stay in every total (history is never rewritten).
+    live_ids = {v["video_id"] for v in videos}
+    deleted, no_metadata = [], []
+    for vid in sorted(known_ids - live_ids):
+        if vid in stored:
+            row = dict(stored[vid])
+            row["privacy_status"] = "deleted"
+            row["_run_id"] = run_id
+            deleted.append(row)
+        else:
+            no_metadata.append(vid)
+    if no_metadata:
+        print(f"  ! {len(no_metadata)} videos have history but no stored metadata "
+              f"(dbt tests will flag them): {', '.join(no_metadata)}")
+
+    wh.replace_videos(videos + deleted)
+    print(f"Loaded metadata for {len(videos)} live videos + {len(deleted)} deleted "
+          f"-> {cfg.bq_dataset_raw}.videos")
 
     if playlist_rows:
         wh.replace_playlist_items(playlist_rows)

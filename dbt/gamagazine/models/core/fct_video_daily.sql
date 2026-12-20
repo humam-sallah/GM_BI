@@ -28,3 +28,6 @@ FROM keys AS k
 LEFT JOIN {{ ref('stg_video_daily') }}         AS d USING (video_id, day)
 LEFT JOIN {{ ref('stg_video_revenue_daily') }} AS r USING (video_id, day)
 JOIN {{ ref('dim_video') }}                    AS v USING (video_id)
+-- Public performance only: views before a video's public publish date are the owner's own
+-- checks while it was private/unlisted (YouTube resets the publish date when it goes public).
+WHERE DATE_DIFF(day, v.publish_date_utc, DAY) >= 0
