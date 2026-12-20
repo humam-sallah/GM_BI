@@ -1,0 +1,55 @@
+# Daily data refresh: YouTube -> BigQuery (raw) -> dbt build (tests) in BigQuery.
+# Runs every morning on GitHub's servers; a failed step marks the run red and GitHub emails the owner.
+name: Daily data refresh
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # 05:17 UTC every day (06:17 Berlin in winter)
+  workflow_dispatch:         # "Run workflow" button for a manual run
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false  # never run two refreshes at the same time
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GCP_PROJECT_ID: gamagazine-bi
+      BQ_DATASET_RAW: raw_youtube
+      BQ_LOCATION: EU
+      # Logins come from encrypted repository secrets, never from files in the repo
+      GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+      BQ_SERVICE_ACCOUNT_JSON: ${{ secrets.BQ_SERVICE_ACCOUNT_JSON }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ingest daily reports (last 30 days, reloaded because YouTube revises recent numbers)
+        run: python -m gamagazine_bi.ingest --mode daily
+
+      - name: Ingest monthly window reports (on the 5th, for the previous month)
+        run: |
+          if [ "$(date -u +%d)" = "05" ]; then
+            python -m gamagazine_bi.ingest --mode monthly
+          else
+            echo "Not the 5th of the month: monthly reports skipped."
+          fi
+
+      - name: dbt build (models + tests)
+        working-directory: dbt/gamagazine
+        env:
+          DBT_PROFILES_DIR: ci
+        run: |
+          printf '%s' "$BQ_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/bq_service_account.json"
+          export BQ_KEYFILE="$RUNNER_TEMP/bq_service_account.json"
+          dbt build

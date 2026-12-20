@@ -1,0 +1,17 @@
+# dbt connection for the GitHub Actions run (no secrets in this file).
+# The service-account key is written to a temporary file by the workflow (BQ_KEYFILE).
+# Local runs keep using ~/.dbt/profiles.yml.
+gamagazine:
+  target: ci
+  outputs:
+    ci:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('BQ_KEYFILE') }}"
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: analytics
+      location: EU
+      threads: 4
+      job_execution_timeout_seconds: 600
+      job_retries: 1
+      maximum_bytes_billed: 1000000000   # cost guard: 1 GB per query

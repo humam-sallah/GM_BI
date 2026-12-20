@@ -18,6 +18,7 @@ Options:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -106,6 +107,18 @@ def main(argv: list[str] | None = None) -> int:
             deleted.append(row)
         else:
             no_metadata.append(vid)
+    # Guard: a glitch (API error, empty answer) must not mark many videos as deleted at once.
+    # Real deletions come a few at a time; above the limit the run stops before writing.
+    newly_deleted = [r["video_id"] for r in deleted if stored[r["video_id"]].get("privacy_status") != "deleted"]
+    limit = int(os.getenv("MAX_NEW_DELETED", "5"))
+    if len(newly_deleted) > limit:
+        print(f"  ! {len(newly_deleted)} videos would be marked deleted in one run (limit {limit}): "
+              f"{', '.join(newly_deleted)}. Nothing written. If these deletions are real, "
+              f"rerun with MAX_NEW_DELETED={len(newly_deleted)}.")
+        return 1
+    if newly_deleted:
+        print(f"Newly deleted videos (kept with their history): {', '.join(newly_deleted)}")
+
     if no_metadata:
         print(f"  ! {len(no_metadata)} videos have history but no stored metadata "
               f"(dbt tests will flag them): {', '.join(no_metadata)}")

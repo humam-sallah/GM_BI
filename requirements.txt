@@ -3,3 +3,5 @@ google-auth>=2.30
 google-auth-oauthlib>=1.2
 google-cloud-bigquery>=3.25
 python-dotenv>=1.0
+dbt-core==1.12.6
+dbt-bigquery==1.12.2
